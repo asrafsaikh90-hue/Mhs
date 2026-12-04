@@ -1,0 +1,3112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Margram High School — Official Admission Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              800: '#163863',
+              900: '#0f294a',
+              950: '#091b33',
+            },
+            gold: {
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f1f5f9;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* A4 Single-Page Print Layout */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm 10mm;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        font-size: 10.5px !important;
+        line-height: 1.28 !important;
+      }
+      .no-print {
+        display: none !important;
+      }
+      #printModal {
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        overflow: visible !important;
+        display: block !important;
+      }
+      #printSheetWrapper {
+        max-width: 100% !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+      }
+      .a4-frame {
+        border: 1.5px solid #0f172a !important;
+        padding: 10px 13px !important;
+        page-break-inside: avoid;
+      }
+      table.a4-table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      table.a4-table th,
+      table.a4-table td {
+        border: 1px solid #94a3b8;
+        padding: 3.5px 6px;
+        text-align: left;
+        vertical-align: top;
+      }
+      table.a4-table th {
+        background-color: #f1f5f9 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+        font-weight: 700;
+        color: #1e293b;
+      }
+      .a4-sec-head {
+        background-color: #e2e8f0 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* Screen preview of A4 table */
+    table.a4-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    table.a4-table th,
+    table.a4-table td {
+      border: 1px solid #94a3b8;
+      padding: 4px 7px;
+      text-align: left;
+      vertical-align: top;
+    }
+    table.a4-table th {
+      background-color: #f8fafc;
+      font-weight: 700;
+      color: #1e293b;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toastStack" class="no-print fixed top-4 right-4 left-4 sm:left-auto sm:w-96 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal (Replaces confirm) -->
+  <div id="confirmModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <h3 id="confirmTitle" class="text-lg font-extrabold text-slate-900 mb-2">Confirm Action</h3>
+      <p id="confirmDesc" class="text-sm text-slate-600 mb-6">Are you sure you want to proceed?</p>
+      <div class="flex justify-end gap-3">
+        <button type="button" id="confirmCancelBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">
+          Cancel
+        </button>
+        <button type="button" id="confirmProceedBtn" class="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Office PIN Unlock Modal -->
+  <div id="pinModal" class="no-print hidden fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200">
+      <div class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center mb-3">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+        </svg>
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1">Office / Admin Verification</h3>
+      <p class="text-xs text-slate-500 mb-4">
+        Enter the Office PIN to access the Admission Register or Portal Configuration.
+        <span class="block mt-1 font-bold text-navy-800">(Default PIN: <span id="pinHintValue">1234</span>)</span>
+      </p>
+      <input type="password" id="pinInput" maxlength="8" inputmode="numeric" placeholder="Enter PIN" class="w-full h-12 px-4 rounded-xl border border-slate-300 text-base font-bold tracking-widest focus:border-navy-800 focus:ring-2 focus:ring-navy-800/20 outline-none mb-4" />
+      <div class="flex justify-end gap-2.5">
+        <button type="button" onclick="closePinModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          Cancel
+        </button>
+        <button type="button" onclick="verifyOfficePin()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition">
+          Unlock Section
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- INSTITUTIONAL HEADER BANNER                                             -->
+  <!-- ======================================================================= -->
+  <header class="no-print bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white border-b-4 border-gold-500 shadow-lg sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- School Crest / Custom Logo -->
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-white/10 border-2 border-gold-400/70 flex items-center justify-center overflow-hidden shrink-0">
+          <svg id="hdrDefaultCrest" class="w-8 h-8 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+          <img id="hdrLogoImg" src="" alt="School Logo" class="hidden w-full h-full object-contain bg-white p-1" />
+        </div>
+
+        <div class="min-w-0">
+          <h1 id="hdrSchoolName" class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight truncate">
+            Margram High School
+          </h1>
+          <p id="hdrSchoolAddress" class="text-xs text-slate-300 truncate mt-0.5">
+            P.O. Margram, P.S. Margram, Dist. Birbhum, West Bengal - 731202
+          </p>
+          <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-gold-500 text-navy-950 text-[11px] font-extrabold">
+              Admission Open: <span id="hdrSession">2027</span>
+            </span>
+            <span class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-semibold">
+              UDISE: <span id="hdrUdise">19081404502</span>
+            </span>
+            <span id="hdrBoard" class="px-2.5 py-0.5 rounded-full bg-white/10 border border-white/20 text-[11px] font-semibold">
+              WBBSE &amp; WBCHSE
+            </span>
+            <!-- Live Cloud Sync Status Badge -->
+            <span id="syncStatusBadge" class="px-2.5 py-0.5 rounded-full bg-slate-800 border border-slate-600 text-slate-200 text-[11px] font-bold flex items-center gap-1.5">
+              <span id="syncStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+              <span id="syncStatusText">Offline Local Mode</span>
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Header Navigation -->
+      <div class="flex items-center gap-2 shrink-0 self-start md:self-center">
+        <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold transition">
+          Home Portal
+        </button>
+        <button type="button" onclick="navigateTo('status')" class="px-3.5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-extrabold transition shadow-sm">
+          Print / Status
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN PORTAL WORKSPACE                                                   -->
+  <!-- ======================================================================= -->
+  <main class="no-print flex-1 max-w-6xl w-full mx-auto px-3.5 sm:px-6 py-6">
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 1: MAIN LANDING PAGE (HOME PORTAL)                               -->
+    <!-- ===================================================================== -->
+    <section id="view-home" class="space-y-6">
+      <!-- Notice Board + Required Documents Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Notice Board & School Contact Card -->
+        <div class="lg:col-span-7 bg-gradient-to-b from-amber-50/90 to-white rounded-2xl border border-amber-200 border-l-4 border-l-gold-500 p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase tracking-wider mb-2.5">
+              Official Admission Notice
+            </div>
+            <h2 id="homeNoticeTitle" class="text-lg sm:text-xl font-extrabold text-navy-900 mb-2">
+              Online &amp; Counter Admission — Academic Session 2027
+            </h2>
+            <p id="homeNoticeBody" class="text-sm text-slate-700 whitespace-pre-line leading-relaxed mb-4"></p>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs text-slate-700">
+            <div><strong class="text-navy-900">Office Phone:</strong> <span id="homePhone">+91 94340-00000</span></div>
+            <div><strong class="text-navy-900">Official Email:</strong> <span id="homeEmail">margramhighschool@gov.in</span></div>
+            <div><strong class="text-navy-900">Office Hours:</strong> <span id="homeHours">Mon – Sat, 10:30 AM – 4:00 PM</span></div>
+            <div><strong class="text-navy-900">Online Payment:</strong> <span id="homePayModesLabel">Gateway • UPI QR • Cash</span></div>
+          </div>
+        </div>
+
+        <!-- Required Documents Checklist -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+          <h3 class="text-base font-extrabold text-navy-900 flex items-center gap-2 mb-3.5">
+            <svg class="w-5 h-5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Documents Required for Verification
+          </h3>
+          <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-700">
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+              <span><strong>Birth Certificate</strong> issued by Municipality / Gram Panchayat (Original + Photocopy).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+              <span><strong>Passport-Size Photographs</strong> (4 copies of Student, 2 copies of Parents).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+              <span><strong>Transfer Certificate (TC)</strong> &amp; Last Exam Marksheet (for Class VI–XII).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+              <span><strong>Aadhaar Card</strong> of Student, Father &amp; Mother + Banglar Shiksha / PEN ID.</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+              <span><strong>Caste / Disability Certificate</strong> (SC / ST / OBC-A / OBC-B, if applicable).</span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="text-emerald-600 font-extrabold mt-0.5">✓</span>
+              <span><strong>Student Bank Passbook</strong> front page photocopy (for Govt. scholarships).</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- 6 Large Action Navigation Cards -->
+      <div>
+        <div class="mb-3.5">
+          <h2 class="text-lg sm:text-xl font-extrabold text-navy-900">Select Admission Service / Form</h2>
+          <p class="text-xs text-slate-500">Tap any card below to open the required admission form, fee counter, or office portal</p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <!-- Card 1: Class V - X Admission -->
+          <button type="button" onclick="openAdmissionForm('general')" class="group text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-navy-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-[11px] font-extrabold uppercase">Class V – X</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 group-hover:text-navy-900 mb-1">New Student Admission (Class V – X)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Apply for Secondary classes (V to X) with photo upload, online/UPI/cash fee payment, and instant A4 form print.</p>
+            </div>
+            <span class="text-xs font-extrabold text-navy-800 group-hover:translate-x-1 transition-transform inline-block">Open Class V–X Form →</span>
+          </button>
+
+          <!-- Card 2: Higher Secondary Class XI - XII -->
+          <button type="button" onclick="openAdmissionForm('hs')" class="group text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-gold-600 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 text-[11px] font-extrabold uppercase">Class XI – XII</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 group-hover:text-navy-900 mb-1">Higher Secondary Admission (Class XI – XII)</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Apply for Science, Arts, or Commerce stream with elective subject checkboxes and Madhyamik marks entry.</p>
+            </div>
+            <span class="text-xs font-extrabold text-amber-800 group-hover:translate-x-1 transition-transform inline-block">Open HS Admission Form →</span>
+          </button>
+
+          <!-- Card 3: Admission Fee Payment & Receipt -->
+          <button type="button" onclick="navigateTo('payment')" class="group text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-emerald-600 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold uppercase">Online • UPI • Cash</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 group-hover:text-navy-900 mb-1">Admission Fee Payment &amp; Receipt</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Pay fees via Online Payment Gateway, direct UPI QR scan, or Cash Counter and print an official fee receipt.</p>
+            </div>
+            <span class="text-xs font-extrabold text-emerald-700 group-hover:translate-x-1 transition-transform inline-block">Pay Fee / Generate Receipt →</span>
+          </button>
+
+          <!-- Card 4: Download / Print Form & Status Check -->
+          <button type="button" onclick="navigateTo('status')" class="group text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-navy-800 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-[11px] font-extrabold uppercase">Applicant Desk</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 group-hover:text-navy-900 mb-1">Download / Print Form &amp; Status Check</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Search submitted applications by Admission Number, Student Name, or Mobile Number to print the A4 Form &amp; Receipt.</p>
+            </div>
+            <span class="text-xs font-extrabold text-sky-700 group-hover:translate-x-1 transition-transform inline-block">Search &amp; Print Form →</span>
+          </button>
+
+          <!-- Card 5: Admission Register & Excel Export -->
+          <button type="button" onclick="requestProtectedView('register')" class="group text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-navy-900 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-xl bg-slate-100 text-navy-900 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-navy-900 text-white text-[11px] font-extrabold">
+                Office (<span id="homeRegisterCount">0</span>)
+              </span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 group-hover:text-navy-900 mb-1">Admission Register &amp; Excel Export</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">PIN-protected office register to verify payments, edit records, export CSV/Excel, and sync with Firebase cloud.</p>
+            </div>
+            <span class="text-xs font-extrabold text-navy-900 group-hover:translate-x-1 transition-transform inline-block">Open Office Register →</span>
+          </button>
+
+          <!-- Card 6: School Profile & Payment Link Setup -->
+          <button type="button" onclick="requestProtectedView('setup')" class="group text-left bg-white rounded-2xl border-2 border-slate-200 hover:border-rose-600 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </div>
+              <span class="px-2.5 py-1 rounded-full bg-rose-50 text-rose-700 text-[11px] font-extrabold uppercase">Admin Setup</span>
+            </div>
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900 group-hover:text-navy-900 mb-1">School Profile &amp; Payment Link Setup</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Link Online Payment Gateway URL, Bank Account, UPI ID, Class-wise Fees, and Firebase Cloud Database.</p>
+            </div>
+            <span class="text-xs font-extrabold text-rose-700 group-hover:translate-x-1 transition-transform inline-block">Configure Portal &amp; Bank →</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 2: ADMISSION APPLICATION FORM (CLASS V-X & HS CLASS XI-XII)      -->
+    <!-- ===================================================================== -->
+    <section id="view-form" class="hidden space-y-5">
+      <!-- Subpage Top Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition">
+          ← Back to Main Page
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="formTrackBadge" class="px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-800 text-xs font-extrabold">
+            Secondary Admission (Class V – X)
+          </span>
+          <button type="button" id="switchTrackBtn" onclick="toggleFormTrack()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition">
+            Switch to Class XI–XII (HS)
+          </button>
+        </div>
+      </div>
+
+      <!-- Edit Banner -->
+      <div id="editModeBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-sm font-bold text-amber-900">
+          Editing Existing Application: <span id="editModeLabel">—</span>
+        </div>
+        <button type="button" onclick="resetAdmissionForm()" class="px-4 py-2 rounded-xl bg-white border border-amber-300 text-amber-900 font-bold text-xs hover:bg-amber-100 transition">
+          Cancel Edit
+        </button>
+      </div>
+
+      <form id="admissionForm" novalidate class="space-y-5">
+        <input type="hidden" id="recId" value="" />
+        <input type="hidden" id="formType" value="general" />
+
+        <!-- Step 1: Application & Student Personal Details -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4 mb-5">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-extrabold">1</span>
+              Application &amp; Student Personal Details
+            </h2>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                <span class="block text-[10px] font-bold text-slate-500 uppercase">Admission No.</span>
+                <input type="text" id="admNo" readonly class="bg-transparent font-extrabold text-navy-900 text-sm w-36 outline-none" />
+              </div>
+              <div class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                <span class="block text-[10px] font-bold text-slate-500 uppercase">Application Date</span>
+                <input type="date" id="admDate" class="bg-transparent font-bold text-slate-800 text-sm outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <!-- Passport Photo Box -->
+            <div class="md:col-span-4 lg:col-span-3 flex flex-col items-center">
+              <div class="w-36 h-36 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex flex-col items-center justify-center overflow-hidden p-1.5 text-center">
+                <img id="stuPhotoImg" src="" alt="Applicant" class="hidden w-full h-full object-cover rounded-xl" />
+                <div id="stuPhotoPlaceholder">
+                  <svg class="w-9 h-9 text-slate-400 mx-auto mb-1" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                  </svg>
+                  <div class="text-xs font-bold text-slate-600">Passport Photo</div>
+                  <div class="text-[10px] text-slate-400">Auto-Compressed</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-2.5">
+                <label for="stuPhotoInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition">
+                  Upload Photo
+                </label>
+                <button type="button" id="stuPhotoClearBtn" onclick="clearStudentPhoto()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition">
+                  Clear
+                </button>
+              </div>
+              <input type="file" id="stuPhotoInput" accept="image/*" class="hidden" />
+            </div>
+
+            <!-- Student Fields -->
+            <div class="md:col-span-8 lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="sm:col-span-2 lg:col-span-3">
+                <label for="stuName" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Student's Full Name (in Block Letters) <span class="text-rose-600">*</span>
+                </label>
+                <input type="text" id="stuName" required placeholder="e.g., SOURAV CHATTERJEE" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase focus:border-navy-800 focus:ring-2 focus:ring-navy-800/15 outline-none" />
+              </div>
+
+              <div>
+                <label for="stuDob" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Date of Birth <span class="text-rose-600">*</span>
+                </label>
+                <input type="date" id="stuDob" min="1880-01-01" max="2099-12-31" required class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+              </div>
+
+              <div>
+                <label for="stuAge" class="block text-xs font-bold text-slate-700 mb-1.5">Calculated Age</label>
+                <input type="text" id="stuAge" readonly placeholder="Select Date of Birth" class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-navy-900 outline-none" />
+              </div>
+
+              <div>
+                <label for="stuGender" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Gender <span class="text-rose-600">*</span>
+                </label>
+                <select id="stuGender" required class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:border-navy-800 outline-none">
+                  <option value="">Select Gender</option>
+                  <option value="Male">Male</option>
+                  <option value="Female">Female</option>
+                  <option value="Transgender">Transgender</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="stuBlood" class="block text-xs font-bold text-slate-700 mb-1.5">Blood Group</label>
+                <select id="stuBlood" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:border-navy-800 outline-none">
+                  <option value="">Select Group</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="stuNationality" class="block text-xs font-bold text-slate-700 mb-1.5">Nationality</label>
+                <input type="text" id="stuNationality" value="Indian" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+              </div>
+
+              <div>
+                <label for="stuReligion" class="block text-xs font-bold text-slate-700 mb-1.5">Religion</label>
+                <select id="stuReligion" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:border-navy-800 outline-none">
+                  <option value="">Select Religion</option>
+                  <option value="Hinduism">Hinduism</option>
+                  <option value="Islam">Islam</option>
+                  <option value="Christianity">Christianity</option>
+                  <option value="Sikhism">Sikhism</option>
+                  <option value="Buddhism">Buddhism</option>
+                  <option value="Jainism">Jainism</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="stuCategory" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Social Category <span class="text-rose-600">*</span>
+                </label>
+                <select id="stuCategory" required class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:border-navy-800 outline-none">
+                  <option value="General">General</option>
+                  <option value="SC">SC</option>
+                  <option value="ST">ST</option>
+                  <option value="OBC-A">OBC-A</option>
+                  <option value="OBC-B">OBC-B</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="stuAadhaar" class="block text-xs font-bold text-slate-700 mb-1.5">Student Aadhaar No.</label>
+                <input type="text" id="stuAadhaar" maxlength="14" inputmode="numeric" placeholder="XXXX XXXX XXXX" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+              </div>
+
+              <div>
+                <label for="stuPen" class="block text-xs font-bold text-slate-700 mb-1.5">Banglar Shiksha / PEN ID</label>
+                <input type="text" id="stuPen" placeholder="14-digit Student ID / PEN" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Academic & Previous School Details -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+          <div class="border-b border-slate-100 pb-3.5 mb-4">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-extrabold">2</span>
+              Academic &amp; Previous School Details
+            </h2>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="classApplying" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Class Applying For <span class="text-rose-600">*</span>
+              </label>
+              <select id="classApplying" required onchange="onClassChangeUpdateFee()" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-900 focus:border-navy-800 outline-none"></select>
+            </div>
+
+            <div id="hsStreamGroup" class="hidden">
+              <label for="hsStream" class="block text-xs font-bold text-slate-700 mb-1.5">
+                HS Stream (Class XI–XII) <span class="text-rose-600">*</span>
+              </label>
+              <select id="hsStream" onchange="renderHsSubjects()" class="w-full h-11 px-3.5 rounded-xl border border-amber-300 bg-amber-50/40 text-sm font-bold text-slate-900 focus:border-navy-800 outline-none">
+                <option value="">Select Stream</option>
+                <option value="Science">Science</option>
+                <option value="Arts">Arts</option>
+                <option value="Commerce">Commerce</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="lastClass" class="block text-xs font-bold text-slate-700 mb-1.5">Last Class Passed</label>
+              <input type="text" id="lastClass" placeholder="e.g., Class IV / Madhyamik" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="lastSchool" class="block text-xs font-bold text-slate-700 mb-1.5">Previous School Name &amp; Address</label>
+              <input type="text" id="lastSchool" placeholder="Name of previous school attended" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+
+            <div>
+              <label for="marksObtained" class="block text-xs font-bold text-slate-700 mb-1.5">Total Marks / % / Grade</label>
+              <input type="text" id="marksObtained" placeholder="e.g., 580 / 700 (82.8%)" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+
+            <div>
+              <label for="tcNo" class="block text-xs font-bold text-slate-700 mb-1.5">Transfer Certificate (TC) No.</label>
+              <input type="text" id="tcNo" placeholder="TC Serial Number" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+
+            <div>
+              <label for="tcDate" class="block text-xs font-bold text-slate-700 mb-1.5">TC Issue Date</label>
+              <input type="date" id="tcDate" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+
+            <!-- HS Elective Subject Checkboxes -->
+            <div id="hsSubjectsBox" class="hidden sm:col-span-2 lg:col-span-3 bg-slate-50 border border-slate-200 rounded-xl p-4">
+              <label class="block text-xs font-bold text-slate-700 mb-2">
+                Select Elective Subjects (Choose up to 4 subjects for Class XI–XII)
+              </label>
+              <div id="hsSubjectList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 3: Parent / Guardian & Residential Address -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+          <div class="border-b border-slate-100 pb-3.5 mb-4">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-extrabold">3</span>
+              Parent / Guardian &amp; Residential Address
+            </h2>
+          </div>
+
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Father's Details</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <div>
+              <label for="fatherName" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Father's Full Name <span class="text-rose-600">*</span>
+              </label>
+              <input type="text" id="fatherName" required placeholder="Father's Name" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="fatherOcc" class="block text-xs font-bold text-slate-700 mb-1.5">Occupation</label>
+              <input type="text" id="fatherOcc" placeholder="e.g., Farmer / Service / Business" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="fatherMobile" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Mobile Number <span class="text-rose-600">*</span>
+              </label>
+              <input type="tel" id="fatherMobile" required maxlength="10" inputmode="numeric" placeholder="10-digit Mobile No." class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="fatherAadhaar" class="block text-xs font-bold text-slate-700 mb-1.5">Father's Aadhaar No.</label>
+              <input type="text" id="fatherAadhaar" maxlength="14" inputmode="numeric" placeholder="XXXX XXXX XXXX" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+          </div>
+
+          <p class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 mb-2.5">Mother's Details</p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-5">
+            <div>
+              <label for="motherName" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Mother's Full Name <span class="text-rose-600">*</span>
+              </label>
+              <input type="text" id="motherName" required placeholder="Mother's Name" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="motherOcc" class="block text-xs font-bold text-slate-700 mb-1.5">Occupation</label>
+              <input type="text" id="motherOcc" placeholder="e.g., Homemaker / Teacher" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="motherMobile" class="block text-xs font-bold text-slate-700 mb-1.5">Mobile Number</label>
+              <input type="tel" id="motherMobile" maxlength="10" inputmode="numeric" placeholder="10-digit Mobile No." class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="motherAadhaar" class="block text-xs font-bold text-slate-700 mb-1.5">Mother's Aadhaar No.</label>
+              <input type="text" id="motherAadhaar" maxlength="14" inputmode="numeric" placeholder="XXXX XXXX XXXX" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+            <div>
+              <label for="presentAddr" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Present Residential Address <span class="text-rose-600">*</span>
+              </label>
+              <textarea id="presentAddr" rows="3" required placeholder="Vill/Town, P.O., P.S., District, PIN Code" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none"></textarea>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="permAddr" class="block text-xs font-bold text-slate-700">Permanent Address</label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer text-xs font-bold text-navy-800">
+                  <input type="checkbox" id="sameAddrCheck" class="w-4 h-4 rounded accent-navy-900" />
+                  <span>Same as Present Address</span>
+                </label>
+              </div>
+              <textarea id="permAddr" rows="3" placeholder="Permanent Vill/Town, P.O., P.S., District, PIN Code" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 4: Student Bank Details & Online / UPI / Cash Fee Payment -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+          <div class="border-b border-slate-100 pb-3.5 mb-4">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2.5">
+              <span class="w-7 h-7 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center text-xs font-extrabold">4</span>
+              Student Bank Account &amp; Admission Fee Payment
+            </h2>
+          </div>
+
+          <!-- Student Bank Details (For Govt Grants) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+            <div>
+              <label for="bankAcc" class="block text-xs font-bold text-slate-700 mb-1.5">Student Bank Account No.</label>
+              <input type="text" id="bankAcc" inputmode="numeric" placeholder="For Govt. Scholarships / Grants" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="bankBranch" class="block text-xs font-bold text-slate-700 mb-1.5">Bank Name &amp; Branch</label>
+              <input type="text" id="bankBranch" placeholder="e.g., SBI, Margram Branch" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium focus:border-navy-800 outline-none" />
+            </div>
+            <div>
+              <label for="bankIfsc" class="block text-xs font-bold text-slate-700 mb-1.5">IFSC Code</label>
+              <input type="text" id="bankIfsc" maxlength="11" placeholder="e.g., SBIN0001234" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium uppercase focus:border-navy-800 outline-none" />
+            </div>
+          </div>
+
+          <!-- Fee Payment Box -->
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 sm:p-5 mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <span class="block text-[11px] font-extrabold uppercase tracking-wider text-slate-500">Applicable Admission Fee</span>
+                <div class="flex items-center gap-2 mt-1 flex-wrap">
+                  <span class="text-2xl font-extrabold text-slate-900">₹</span>
+                  <input type="number" id="formFeeAmount" value="240" min="0" oninput="refreshFormUpiWidgets()" class="w-28 h-11 px-3 rounded-xl border border-slate-300 bg-white text-lg font-extrabold text-navy-900 outline-none" />
+                  <select id="formPayStatus" onchange="onFormPayStatusChange()" class="h-11 px-3 rounded-xl border border-slate-300 bg-white text-xs font-extrabold text-slate-800 outline-none">
+                    <option value="Paid">Status: Paid</option>
+                    <option value="Pending Verification">Status: Pending Verification</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div>
+                  <span class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Receipt No.</span>
+                  <input type="text" id="formReceiptNo" readonly class="h-10 px-3 rounded-xl border border-slate-300 bg-white font-mono text-xs font-extrabold text-emerald-700 w-36 outline-none" />
+                </div>
+                <div>
+                  <span class="block text-[10px] font-bold uppercase text-slate-500 mb-1">Payment Date</span>
+                  <input type="date" id="formPayDate" class="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- 3 Payment Mode Radio Tiles: Online / UPI / Cash -->
+            <label class="block text-xs font-bold text-slate-700 mb-2">
+              Select Fee Payment Mode <span class="text-rose-600">*</span>
+            </label>
+            <div class="grid grid-cols-3 gap-2.5 mb-4">
+              <label class="cursor-pointer">
+                <input type="radio" name="formPayMode" value="Online" checked onchange="toggleFormPaymentPanel()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white transition">
+                  <div class="text-xs sm:text-sm font-extrabold">Online</div>
+                  <div class="text-[10px] opacity-80">Gateway / NetBanking</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="formPayMode" value="UPI" onchange="toggleFormPaymentPanel()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white transition">
+                  <div class="text-xs sm:text-sm font-extrabold">UPI</div>
+                  <div class="text-[10px] opacity-80">QR Scan / UPI App</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="formPayMode" value="Cash" onchange="toggleFormPaymentPanel()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white transition">
+                  <div class="text-xs sm:text-sm font-extrabold">Cash</div>
+                  <div class="text-[10px] opacity-80">Office Cash Counter</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- PANEL 1: ONLINE PAYMENT GATEWAY & BANK TRANSFER -->
+            <div id="formOnlineBox" class="bg-white rounded-xl border border-indigo-200 p-4 space-y-3.5">
+              <!-- Gateway Pay Now Action Bar -->
+              <div id="formGatewayBar" class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-extrabold text-navy-900" id="formGatewayHeading">
+                    Online Fee Payment Gateway (Cards / NetBanking / UPI)
+                  </div>
+                  <div class="text-[11px] text-slate-600 mt-0.5" id="formGatewaySubtext">
+                    Complete payment via the school's linked payment gateway, then enter the Transaction ID below.
+                  </div>
+                </div>
+                <button type="button" id="formGatewayPayBtn" onclick="launchOnlineGateway('form')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition shrink-0">
+                  Pay Online Now ↗
+                </button>
+              </div>
+
+              <!-- Beneficiary Bank Details (for NEFT/IMPS/Direct Online Transfer) -->
+              <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div><span class="text-slate-500">Beneficiary:</span> <strong id="formBankHolderDisplay">Margram High School</strong></div>
+                <div><span class="text-slate-500">Bank &amp; Branch:</span> <strong id="formBankNameDisplay">State Bank of India</strong></div>
+                <div class="flex items-center gap-2">
+                  <span><span class="text-slate-500">A/C No:</span> <strong id="formBankAccDisplay" class="font-mono">11223344556</strong></span>
+                  <button type="button" onclick="copyText(settings.bankAccNo, 'Account Number copied!')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-bold">Copy</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span><span class="text-slate-500">IFSC:</span> <strong id="formBankIfscDisplay" class="font-mono">SBIN0001234</strong></span>
+                  <button type="button" onclick="copyText(settings.bankIfsc, 'IFSC Code copied!')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-bold">Copy</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="formOnlineTxnId" class="block text-xs font-bold text-slate-700 mb-1">
+                    Online Transaction / Payment ID
+                  </label>
+                  <input type="text" id="formOnlineTxnId" placeholder="e.g., pay_P9x82kLmN01 / UTR" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase outline-none focus:border-navy-800" />
+                </div>
+                <div>
+                  <label for="formOnlineChannel" class="block text-xs font-bold text-slate-700 mb-1">
+                    Payment Channel / Gateway Used
+                  </label>
+                  <input type="text" id="formOnlineChannel" placeholder="e.g., Razorpay / NetBanking / Debit Card" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-navy-800" />
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 2: UPI QR & DEEP LINK -->
+            <div id="formUpiBox" class="hidden bg-white rounded-xl border border-indigo-200 p-4 space-y-3.5">
+              <div class="bg-indigo-50/70 border border-dashed border-indigo-400 rounded-xl p-3.5 flex flex-wrap items-center gap-4">
+                <div class="bg-white p-2 rounded-xl border border-slate-300 shrink-0">
+                  <canvas id="formUpiCanvas" width="108" height="108"></canvas>
+                </div>
+                <div class="flex-1 min-w-[200px] space-y-1.5 text-xs">
+                  <div class="font-extrabold text-navy-900">Scan QR with GPay, PhonePe, Paytm or BHIM</div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span>UPI ID: <strong id="formUpiIdText" class="font-mono text-indigo-700 text-sm">margramhighschool@upi</strong></span>
+                    <button type="button" onclick="copyText(settings.upiId, 'School UPI ID copied!')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-[11px]">
+                      Copy UPI ID
+                    </button>
+                  </div>
+                  <div class="pt-1">
+                    <a id="formUpiDeepLink" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
+                      Open UPI App on Mobile ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="formUpiUtr" class="block text-xs font-bold text-slate-700 mb-1">
+                    12-Digit UPI UTR / Reference No.
+                  </label>
+                  <input type="text" id="formUpiUtr" placeholder="e.g., 432910582914" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase outline-none focus:border-navy-800" />
+                </div>
+                <div>
+                  <label for="formUpiApp" class="block text-xs font-bold text-slate-700 mb-1">
+                    UPI App / Payer Handle
+                  </label>
+                  <input type="text" id="formUpiApp" placeholder="e.g., PhonePe / GPay / parent@okicici" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-navy-800" />
+                </div>
+              </div>
+            </div>
+
+            <!-- PANEL 3: CASH COUNTER -->
+            <div id="formCashBox" class="hidden bg-white rounded-xl border border-slate-200 p-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="formCashVoucher" class="block text-xs font-bold text-slate-700 mb-1">
+                    Cash Counter Voucher / Scroll No.
+                  </label>
+                  <input type="text" id="formCashVoucher" placeholder="e.g., CSH-2027-015" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-semibold uppercase outline-none focus:border-navy-800" />
+                </div>
+                <div>
+                  <label for="formCashClerk" class="block text-xs font-bold text-slate-700 mb-1">
+                    Received By (Clerk / Cashier Name)
+                  </label>
+                  <input type="text" id="formCashClerk" placeholder="e.g., Office Counter Clerk" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-navy-800" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Parent Declaration -->
+          <label class="flex items-start gap-3 bg-indigo-50/70 border border-indigo-100 rounded-xl p-3.5 cursor-pointer text-xs text-slate-800">
+            <input type="checkbox" id="declarationCheck" checked class="w-4 h-4 mt-0.5 rounded accent-navy-900 shrink-0" />
+            <span>
+              <strong>Parent / Guardian Declaration:</strong> I hereby declare that all details furnished above are true and correct to the best of my knowledge, and I agree to abide by the rules and discipline of the institution.
+            </span>
+          </label>
+
+          <!-- Submit Buttons -->
+          <div class="flex flex-wrap items-center justify-end gap-3 mt-5">
+            <button type="button" onclick="resetAdmissionForm()" class="px-5 py-3 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs sm:text-sm transition">
+              Reset Form
+            </button>
+            <button type="button" onclick="submitAdmissionForm(true)" class="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              Submit &amp; Print A4 Form
+            </button>
+            <button type="submit" id="formSubmitBtn" class="px-6 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs sm:text-sm shadow-md transition">
+              Submit Admission Application
+            </button>
+          </div>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 3: DEDICATED FEE PAYMENT & RECEIPT COUNTER                       -->
+    <!-- ===================================================================== -->
+    <section id="view-payment" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition">
+          ← Back to Main Page
+        </button>
+        <span class="px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 text-xs font-extrabold">
+          Fee Counter: Online Gateway • UPI • Cash
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
+        <div class="border-b border-slate-100 pb-3.5">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Admission Fee Payment &amp; Official Receipt Generator</h2>
+          <p class="text-xs text-slate-500">Fetch an existing application or enter student details to pay online and generate a receipt.</p>
+        </div>
+
+        <!-- Lookup Existing Application -->
+        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Fetch Applicant Details by Admission Number (Optional)</label>
+          <div class="flex flex-wrap gap-2">
+            <input type="text" id="payLookupInput" placeholder="e.g., ADM-2027-0001" class="flex-1 min-w-[200px] h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold uppercase outline-none" />
+            <button type="button" onclick="fetchApplicantForFee()" class="px-4 py-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-xs transition">
+              Fetch Details
+            </button>
+          </div>
+        </div>
+
+        <form id="standaloneFeeForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div>
+              <label for="payAdmNo" class="block text-xs font-bold text-slate-700 mb-1.5">Admission No. <span class="text-rose-600">*</span></label>
+              <input type="text" id="payAdmNo" required placeholder="ADM-2027-0001" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-bold uppercase outline-none" />
+            </div>
+            <div>
+              <label for="payStuName" class="block text-xs font-bold text-slate-700 mb-1.5">Student Full Name <span class="text-rose-600">*</span></label>
+              <input type="text" id="payStuName" required placeholder="Student Name" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-bold uppercase outline-none" />
+            </div>
+            <div>
+              <label for="payClass" class="block text-xs font-bold text-slate-700 mb-1.5">Class <span class="text-rose-600">*</span></label>
+              <select id="payClass" required onchange="onStandaloneClassChange()" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none">
+                <option value="Class V">Class V</option>
+                <option value="Class VI">Class VI</option>
+                <option value="Class VII">Class VII</option>
+                <option value="Class VIII">Class VIII</option>
+                <option value="Class IX">Class IX</option>
+                <option value="Class X">Class X</option>
+                <option value="Class XI">Class XI</option>
+                <option value="Class XII">Class XII</option>
+              </select>
+            </div>
+            <div>
+              <label for="payGuardian" class="block text-xs font-bold text-slate-700 mb-1.5">Father / Guardian Name</label>
+              <input type="text" id="payGuardian" placeholder="Guardian Name" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+            </div>
+            <div>
+              <label for="payAmount" class="block text-xs font-bold text-slate-700 mb-1.5">Fee Amount (₹) <span class="text-rose-600">*</span></label>
+              <input type="number" id="payAmount" required value="240" min="1" oninput="refreshStandaloneUpiWidgets()" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-base font-extrabold text-navy-900 outline-none" />
+            </div>
+            <div>
+              <label for="payReceiptNo" class="block text-xs font-bold text-slate-700 mb-1.5">Official Receipt No.</label>
+              <input type="text" id="payReceiptNo" readonly class="w-full h-11 px-3.5 rounded-xl border border-slate-200 bg-slate-50 font-mono text-sm font-extrabold text-emerald-700 outline-none" />
+            </div>
+          </div>
+
+          <!-- Payment Mode Selector -->
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-2">Select Payment Mode <span class="text-rose-600">*</span></label>
+            <div class="grid grid-cols-3 gap-2.5 mb-4">
+              <label class="cursor-pointer">
+                <input type="radio" name="standalonePayMode" value="Online" checked onchange="toggleStandalonePayPanel()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white transition">
+                  <div class="text-xs sm:text-sm font-extrabold">Online</div>
+                  <div class="text-[10px] opacity-80">Gateway / NetBanking</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="standalonePayMode" value="UPI" onchange="toggleStandalonePayPanel()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white transition">
+                  <div class="text-xs sm:text-sm font-extrabold">UPI</div>
+                  <div class="text-[10px] opacity-80">QR Scan / UPI App</div>
+                </div>
+              </label>
+
+              <label class="cursor-pointer">
+                <input type="radio" name="standalonePayMode" value="Cash" onchange="toggleStandalonePayPanel()" class="peer sr-only" />
+                <div class="p-3 rounded-xl border-2 border-slate-200 bg-white text-center peer-checked:border-navy-900 peer-checked:bg-navy-900 peer-checked:text-white transition">
+                  <div class="text-xs sm:text-sm font-extrabold">Cash</div>
+                  <div class="text-[10px] opacity-80">Office Cash Counter</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- Standalone Online Box -->
+            <div id="payOnlineBox" class="bg-slate-50 rounded-xl border border-indigo-200 p-4 space-y-3.5">
+              <div class="bg-indigo-50 border border-indigo-200 rounded-xl p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-extrabold text-navy-900" id="payGatewayHeading">Online Fee Payment Gateway</div>
+                  <div class="text-[11px] text-slate-600 mt-0.5" id="payGatewaySubtext">
+                    Pay online via school payment link or bank transfer, then enter your Transaction ID below.
+                  </div>
+                </div>
+                <button type="button" onclick="launchOnlineGateway('standalone')" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-sm transition shrink-0">
+                  Pay Online Now ↗
+                </button>
+              </div>
+
+              <div class="bg-white border border-slate-200 rounded-xl p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <div><span class="text-slate-500">Beneficiary:</span> <strong id="payBankHolderDisplay">Margram High School</strong></div>
+                <div><span class="text-slate-500">Bank &amp; Branch:</span> <strong id="payBankNameDisplay">State Bank of India</strong></div>
+                <div class="flex items-center gap-2">
+                  <span><span class="text-slate-500">A/C No:</span> <strong id="payBankAccDisplay" class="font-mono">11223344556</strong></span>
+                  <button type="button" onclick="copyText(settings.bankAccNo, 'Account Number copied!')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-bold">Copy</button>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span><span class="text-slate-500">IFSC:</span> <strong id="payBankIfscDisplay" class="font-mono">SBIN0001234</strong></span>
+                  <button type="button" onclick="copyText(settings.bankIfsc, 'IFSC Code copied!')" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-[10px] font-bold">Copy</button>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="payOnlineTxnId" class="block text-xs font-bold text-slate-700 mb-1">Online Transaction / Gateway ID <span class="text-rose-600">*</span></label>
+                  <input type="text" id="payOnlineTxnId" placeholder="Enter Online Txn / Reference ID" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold uppercase outline-none" />
+                </div>
+                <div>
+                  <label for="payOnlineChannel" class="block text-xs font-bold text-slate-700 mb-1">Bank / Payment Gateway</label>
+                  <input type="text" id="payOnlineChannel" placeholder="e.g., Razorpay / NetBanking / Card" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Standalone UPI Box -->
+            <div id="payUpiBox" class="hidden bg-slate-50 rounded-xl border border-indigo-200 p-4 space-y-3.5">
+              <div class="bg-indigo-50/80 border border-dashed border-indigo-400 rounded-xl p-3.5 flex flex-wrap items-center gap-4">
+                <div class="bg-white p-2 rounded-xl border border-slate-300 shrink-0">
+                  <canvas id="payUpiCanvas" width="116" height="116"></canvas>
+                </div>
+                <div class="flex-1 min-w-[210px] space-y-1.5 text-xs">
+                  <div class="font-extrabold text-navy-900">Scan QR with any UPI App</div>
+                  <div class="flex flex-wrap items-center gap-2">
+                    <span>UPI ID: <strong id="payUpiIdText" class="font-mono text-indigo-700 text-sm">margramhighschool@upi</strong></span>
+                    <button type="button" onclick="copyText(settings.upiId, 'School UPI ID copied!')" class="px-2.5 py-1 rounded-lg bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-[11px]">
+                      Copy UPI ID
+                    </button>
+                  </div>
+                  <div class="pt-1">
+                    <a id="payUpiDeepLink" href="#" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition">
+                      Open UPI App on Mobile ↗
+                    </a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="payUpiUtr" class="block text-xs font-bold text-slate-700 mb-1">12-Digit UPI UTR / Reference No. <span class="text-rose-600">*</span></label>
+                  <input type="text" id="payUpiUtr" placeholder="Enter 12-digit UPI UTR No." class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold uppercase outline-none" />
+                </div>
+                <div>
+                  <label for="payUpiApp" class="block text-xs font-bold text-slate-700 mb-1">UPI App / Payer Handle</label>
+                  <input type="text" id="payUpiApp" placeholder="e.g., GPay / PhonePe" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Standalone Cash Box -->
+            <div id="payCashBox" class="hidden bg-slate-50 rounded-xl border border-slate-200 p-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="payCashVoucher" class="block text-xs font-bold text-slate-700 mb-1">Cash Voucher / Scroll No.</label>
+                  <input type="text" id="payCashVoucher" placeholder="e.g., CSH-2027-018" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-semibold uppercase outline-none" />
+                </div>
+                <div>
+                  <label for="payCashClerk" class="block text-xs font-bold text-slate-700 mb-1">Received By (Clerk / Cashier Name)</label>
+                  <input type="text" id="payCashClerk" placeholder="Name of Receiving Staff" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-medium outline-none" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end pt-2">
+            <button type="submit" class="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-md transition">
+              Confirm Payment &amp; Print Official Receipt
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 4: DOWNLOAD / PRINT FORM & STATUS CHECK                          -->
+    <!-- ===================================================================== -->
+    <section id="view-status" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition">
+          ← Back to Main Page
+        </button>
+        <span class="px-3 py-1.5 rounded-full bg-sky-50 text-sky-800 text-xs font-extrabold">
+          Application Status &amp; A4 Reprint Desk
+        </span>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+        <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Search Submitted Admission Application</h2>
+        <div class="flex flex-wrap gap-2.5">
+          <input type="text" id="statusSearchInput" placeholder="Enter Admission No. (e.g., ADM-2027-0001), Student Name, or Mobile No." class="flex-1 min-w-[230px] h-12 px-4 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-navy-800" />
+          <button type="button" onclick="runStatusSearch()" class="px-6 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm transition">
+            Search Application
+          </button>
+        </div>
+
+        <div id="statusResultsBox" class="pt-2">
+          <div class="text-center py-8 px-4 bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-xs sm:text-sm text-slate-500">
+            Enter an Admission Number, Student Name, or Registered Mobile Number above to print the single-page A4 Admission Form &amp; Fee Receipt.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 5: ADMISSION REGISTER & EXPORT (OFFICE / ADMIN)                  -->
+    <!-- ===================================================================== -->
+    <section id="view-register" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition">
+          ← Back to Main Page
+        </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" id="manualCloudSyncBtn" onclick="syncWithFirebaseNow(true)" class="hidden px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+            ↻ Sync Cloud Now
+          </button>
+          <button type="button" onclick="exportRegisterCSV()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition">
+            Export CSV / Excel
+          </button>
+          <button type="button" onclick="downloadJsonBackup()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition">
+            Backup JSON
+          </button>
+          <label for="restoreJsonInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 font-bold text-xs transition">
+            Restore JSON
+          </label>
+          <input type="file" id="restoreJsonInput" accept=".json,application/json" class="hidden" />
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+            Master Admission Register (<span id="regCountBadge">0</span>)
+          </h2>
+          <button type="button" onclick="openAdmissionForm('general')" class="px-4 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition">
+            + New Admission Entry
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <input type="text" id="regSearchInput" oninput="renderRegisterList()" placeholder="Filter by Name, Adm No., Father Name, Mobile, or UTR..." class="sm:col-span-2 h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+          <select id="regClassFilter" onchange="renderRegisterList()" class="h-11 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-bold outline-none">
+            <option value="">All Classes</option>
+            <option value="Class V">Class V</option>
+            <option value="Class VI">Class VI</option>
+            <option value="Class VII">Class VII</option>
+            <option value="Class VIII">Class VIII</option>
+            <option value="Class IX">Class IX</option>
+            <option value="Class X">Class X</option>
+            <option value="Class XI">Class XI</option>
+            <option value="Class XII">Class XII</option>
+          </select>
+        </div>
+
+        <div id="registerListContainer" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW 6: SCHOOL PROFILE, PAYMENT GATEWAY & FIREBASE SETUP              -->
+    <!-- ===================================================================== -->
+    <section id="view-setup" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 p-3.5 sm:p-4 shadow-xs flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs sm:text-sm transition">
+          ← Back to Main Page
+        </button>
+        <span class="px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold">
+          School Profile, Bank Account &amp; Cloud Setup
+        </span>
+      </div>
+
+      <form id="schoolSetupForm" class="space-y-5">
+        <!-- Card A: School Identity & Letterhead -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs">
+          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 border-b border-slate-100 pb-3 mb-5">
+            1. School Letterhead &amp; Contact Information
+          </h2>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+            <div class="md:col-span-4 lg:col-span-3 flex flex-col items-center">
+              <div class="w-36 h-36 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 flex items-center justify-center overflow-hidden p-2 text-center">
+                <img id="setupLogoImg" src="" alt="School Logo" class="hidden w-full h-full object-contain" />
+                <div id="setupLogoPlaceholder">
+                  <div class="text-xs font-extrabold text-slate-600">School Emblem</div>
+                  <div class="text-[10px] text-slate-400">PNG / JPG</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 mt-2.5">
+                <label for="setupLogoInput" class="cursor-pointer px-3.5 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-bold text-xs transition">
+                  Upload Logo
+                </label>
+                <button type="button" id="setupLogoClearBtn" onclick="clearSchoolLogo()" class="hidden px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition">
+                  Reset
+                </button>
+              </div>
+              <input type="file" id="setupLogoInput" accept="image/*" class="hidden" />
+            </div>
+
+            <div class="md:col-span-8 lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label for="cfgSchoolName" class="block text-xs font-bold text-slate-700 mb-1.5">School Name <span class="text-rose-600">*</span></label>
+                <input type="text" id="cfgSchoolName" required class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="cfgAddress" class="block text-xs font-bold text-slate-700 mb-1.5">School Full Address <span class="text-rose-600">*</span></label>
+                <input type="text" id="cfgAddress" required class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+              </div>
+              <div>
+                <label for="cfgUdise" class="block text-xs font-bold text-slate-700 mb-1.5">UDISE Code</label>
+                <input type="text" id="cfgUdise" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+              </div>
+              <div>
+                <label for="cfgBoard" class="block text-xs font-bold text-slate-700 mb-1.5">Affiliation / Board</label>
+                <input type="text" id="cfgBoard" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+              </div>
+              <div>
+                <label for="cfgSession" class="block text-xs font-bold text-slate-700 mb-1.5">Active Academic Session <span class="text-rose-600">*</span></label>
+                <input type="text" id="cfgSession" required class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-extrabold outline-none" />
+              </div>
+              <div>
+                <label for="cfgPhone" class="block text-xs font-bold text-slate-700 mb-1.5">Office Phone</label>
+                <input type="text" id="cfgPhone" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+              </div>
+              <div>
+                <label for="cfgEmail" class="block text-xs font-bold text-slate-700 mb-1.5">Official Email</label>
+                <input type="email" id="cfgEmail" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+              </div>
+              <div>
+                <label for="cfgHours" class="block text-xs font-bold text-slate-700 mb-1.5">Office Hours</label>
+                <input type="text" id="cfgHours" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+              </div>
+              <div>
+                <label for="cfgOfficePin" class="block text-xs font-bold text-slate-700 mb-1.5">Office Admin PIN</label>
+                <input type="text" id="cfgOfficePin" maxlength="8" inputmode="numeric" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 gap-4 mt-4 pt-4 border-t border-slate-100">
+            <div>
+              <label for="cfgNoticeTitle" class="block text-xs font-bold text-slate-700 mb-1.5">Main Page Notice Heading</label>
+              <input type="text" id="cfgNoticeTitle" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+            </div>
+            <div>
+              <label for="cfgNoticeBody" class="block text-xs font-bold text-slate-700 mb-1.5">Main Page Notice &amp; Instructions</label>
+              <textarea id="cfgNoticeBody" rows="4" class="w-full p-3 rounded-xl border border-slate-300 text-sm font-medium outline-none"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card B: Online Payment Gateway, Bank Account & Class-wise Fees -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-5">
+          <div class="border-b border-slate-100 pb-3">
+            <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+              2. Online Payment Gateway Link, Bank Account &amp; Class-wise Fees
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Connect your school's Razorpay / PayU / Cashfree / SBI Collect Payment Page URL, UPI ID, and Bank Account so online fees settle directly into your bank.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="sm:col-span-2">
+              <label for="cfgGatewayUrl" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Online Payment Gateway Link / Payment Page URL (Razorpay / PayU / Cashfree / SBI Collect)
+              </label>
+              <input type="url" id="cfgGatewayUrl" placeholder="https://pages.razorpay.com/your-school-admission" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-navy-800" />
+            </div>
+
+            <div>
+              <label for="cfgGatewayLabel" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Online Payment Button Label
+              </label>
+              <input type="text" id="cfgGatewayLabel" placeholder="Pay Online via School Gateway ↗" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+            </div>
+
+            <div>
+              <label for="cfgUpiId" class="block text-xs font-bold text-slate-700 mb-1.5">
+                School Official Merchant UPI ID (VPA)
+              </label>
+              <input type="text" id="cfgUpiId" placeholder="margramhighschool@upi" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-mono font-bold outline-none" />
+            </div>
+
+            <div>
+              <label for="cfgBankHolder" class="block text-xs font-bold text-slate-700 mb-1.5">Bank Account Holder / Payee Name</label>
+              <input type="text" id="cfgBankHolder" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+            </div>
+
+            <div>
+              <label for="cfgBankName" class="block text-xs font-bold text-slate-700 mb-1.5">Bank Name &amp; Branch</label>
+              <input type="text" id="cfgBankName" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-medium outline-none" />
+            </div>
+
+            <div>
+              <label for="cfgBankAccNo" class="block text-xs font-bold text-slate-700 mb-1.5">School Bank Account Number</label>
+              <input type="text" id="cfgBankAccNo" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-mono font-bold outline-none" />
+            </div>
+
+            <div>
+              <label for="cfgBankIfsc" class="block text-xs font-bold text-slate-700 mb-1.5">Bank IFSC Code</label>
+              <input type="text" id="cfgBankIfsc" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-mono font-bold uppercase outline-none" />
+            </div>
+          </div>
+
+          <!-- Class-wise Admission Fee Schedule -->
+          <div class="pt-3 border-t border-slate-100">
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-2.5">
+              Class-Wise Admission Fee Schedule (₹)
+            </label>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="classFeeInputsGrid"></div>
+          </div>
+        </div>
+
+        <!-- Card C: Optional Firebase Cloud Sync -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 shadow-xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <h2 class="text-base sm:text-lg font-extrabold text-slate-900">
+                3. Cloud Database Sync (Firebase Realtime Database — Optional)
+              </h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Connect a free Firebase Realtime Database URL so parent submissions from any phone appear centrally in your school's Register.
+              </p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer bg-slate-100 px-3.5 py-2 rounded-xl text-xs font-extrabold text-navy-900">
+              <input type="checkbox" id="cfgFirebaseEnabled" class="w-4 h-4 accent-navy-900" />
+              <span>Enable Cloud Sync</span>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="cfgFirebaseUrl" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Firebase Realtime Database URL
+              </label>
+              <input type="url" id="cfgFirebaseUrl" placeholder="https://your-school-default-rtdb.firebaseio.com" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-mono outline-none" />
+            </div>
+            <div>
+              <label for="cfgFirebaseSecret" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Database Auth Token / Secret (Optional)
+              </label>
+              <input type="password" id="cfgFirebaseSecret" placeholder="Leave blank if rules allow public write" class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm font-mono outline-none" />
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="testAndSyncFirebase()" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition">
+              Test Connection &amp; Sync Now
+            </button>
+            <span class="text-[11px] text-slate-500">
+              All records always save locally in browser storage as well for 100% offline reliability.
+            </span>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="submit" class="px-7 py-3.5 rounded-2xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-sm shadow-lg transition">
+            Save All School &amp; Payment Settings
+          </button>
+        </div>
+      </form>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="no-print bg-navy-950 text-slate-400 text-center py-4 px-4 text-xs mt-auto">
+    <div><strong id="footerSchoolName" class="text-white">Margram High School</strong> • Official Student Admission Portal</div>
+    <div class="text-[11px] mt-1">Supports Online Payment Gateway, UPI QR, Cash Counter &amp; A4 Single-Page Printing</div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- SINGLE-PAGE A4 PRINTABLE ADMISSION FORM & RECEIPT OVERLAY               -->
+  <!-- ======================================================================= -->
+  <div id="printModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 overflow-y-auto p-2 sm:p-5">
+    <div class="no-print max-w-4xl mx-auto mb-3 bg-white rounded-2xl p-3 shadow-xl flex flex-wrap items-center justify-between gap-3">
+      <div class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        Single-Page A4 Admission Form &amp; Fee Receipt Preview
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-extrabold text-xs transition">
+          Print / Save as PDF
+        </button>
+        <button type="button" onclick="closePrintModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition">
+          Close
+        </button>
+      </div>
+    </div>
+
+    <div id="printSheetWrapper" class="max-w-4xl mx-auto bg-white p-4 sm:p-7 rounded-xl shadow-2xl">
+      <div id="a4SheetContent" class="a4-frame border-2 border-slate-900 p-4 sm:p-5 text-slate-900"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION JAVASCRIPT (100% SELF-CONTAINED)                            -->
+  <!-- ======================================================================= -->
+  <script>
+    const STORAGE_KEYS = {
+      SETTINGS: 'mhs_portal_settings_v3',
+      RECORDS: 'mhs_portal_records_v3'
+    };
+
+    const ALL_CLASSES = ['Class V', 'Class VI', 'Class VII', 'Class VIII', 'Class IX', 'Class X', 'Class XI', 'Class XII'];
+
+    const DEFAULT_CLASS_FEES = {
+      'Class V': 240,
+      'Class VI': 240,
+      'Class VII': 240,
+      'Class VIII': 240,
+      'Class IX': 300,
+      'Class X': 300,
+      'Class XI': 450,
+      'Class XII': 450
+    };
+
+    const DEFAULT_SETTINGS = {
+      schoolName: 'Margram High School',
+      schoolAddress: 'P.O. Margram, P.S. Margram, Dist. Birbhum, West Bengal - 731202',
+      udiseCode: '19081404502',
+      board: 'WBBSE & WBCHSE',
+      session: '2027',
+      phone: '+91 94340-00000',
+      email: 'margramhighschool@gov.in',
+      officeHours: 'Mon – Sat, 10:30 AM – 4:00 PM',
+      officePin: '1234',
+      logoDataUrl: '',
+      gatewayUrl: '',
+      gatewayLabel: 'Pay Online Now (School Gateway) ↗',
+      upiId: 'margramhighschool@upi',
+      bankHolder: 'Margram High School',
+      bankName: 'State Bank of India, Margram Branch',
+      bankAccNo: '11223344556',
+      bankIfsc: 'SBIN0001234',
+      classFees: { ...DEFAULT_CLASS_FEES },
+      firebaseEnabled: false,
+      firebaseUrl: '',
+      firebaseSecret: '',
+      noticeTitle: 'Online & Counter Admission — Academic Session 2027',
+      noticeBody:
+        'Applications are invited for fresh admission to Classes V to X and Higher Secondary (Class XI — Science, Arts & Commerce) for the Academic Session 2027.\n\n' +
+        '1. Choose the appropriate admission form button below and enter accurate student details as per Birth Certificate / Aadhaar.\n' +
+        '2. Admission fees can be paid Online via the School Payment Gateway, by scanning the official UPI QR Code, or at the Office Cash Counter.\n' +
+        '3. Download or print the single-page A4 Admission Form & Fee Receipt for office verification.'
+    };
+
+    const HS_ELECTIVES = {
+      Science: ['Physics', 'Chemistry', 'Mathematics', 'Biological Science', 'Computer Science', 'Statistics'],
+      Arts: ['History', 'Geography', 'Political Science', 'Philosophy', 'Education', 'Sanskrit', 'Economics'],
+      Commerce: ['Accountancy', 'Business Studies', 'Commercial Law & Prelim. Auditing', 'Costing & Taxation', 'Economics', 'Computer Application']
+    };
+
+    let settings = { ...DEFAULT_SETTINGS, classFees: { ...DEFAULT_CLASS_FEES } };
+    let records = [];
+    let currentPhotoData = '';
+    let pendingProtectedView = '';
+    let isOfficeUnlocked = false;
+
+    /* -----------------------------------------------------------------------
+       1. INITIALIZATION & STORAGE
+       ----------------------------------------------------------------------- */
+    window.addEventListener('DOMContentLoaded', async () => {
+      loadFromLocal();
+      buildClassFeeInputs();
+      applySettingsToUI();
+      bindEvents();
+      toggleFormPaymentPanel();
+      toggleStandalonePayPanel();
+
+      if (settings.firebaseEnabled && settings.firebaseUrl) {
+        await syncWithFirebaseNow(false);
+      }
+    });
+
+    function loadFromLocal() {
+      try {
+        const s = localStorage.getItem(STORAGE_KEYS.SETTINGS);
+        if (s) {
+          const parsed = JSON.parse(s);
+          settings = {
+            ...DEFAULT_SETTINGS,
+            ...parsed,
+            classFees: { ...DEFAULT_CLASS_FEES, ...(parsed.classFees || {}) }
+          };
+        }
+        const r = localStorage.getItem(STORAGE_KEYS.RECORDS);
+        if (r) records = JSON.parse(r) || [];
+      } catch (err) {
+        showToast('Could not read local browser storage.', 'error');
+      }
+    }
+
+    function saveSettingsLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(settings));
+      } catch (err) {
+        showToast('Browser storage full! Try using a smaller school logo.', 'error');
+      }
+    }
+
+    function saveRecordsLocal() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        document.getElementById('homeRegisterCount').textContent = records.length;
+        document.getElementById('regCountBadge').textContent = records.length;
+      } catch (err) {
+        showToast('Browser storage limit reached! Please export a JSON backup.', 'error');
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       2. FIREBASE REALTIME DATABASE CLOUD SYNC (REST API)
+       ----------------------------------------------------------------------- */
+    function getFirebaseEndpoint(nodePath) {
+      let base = (settings.firebaseUrl || '').trim().replace(/\/+$/, '');
+      if (!base) return '';
+      let url = `${base}/${nodePath}.json`;
+      const token = (settings.firebaseSecret || '').trim();
+      if (token) url += `?auth=${encodeURIComponent(token)}`;
+      return url;
+    }
+
+    function setSyncBadge(state, label) {
+      const dot = document.getElementById('syncStatusDot');
+      const text = document.getElementById('syncStatusText');
+      text.textContent = label;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        state === 'synced' ? 'bg-emerald-400' :
+        state === 'syncing' ? 'bg-sky-400 animate-pulse' :
+        state === 'error' ? 'bg-rose-400' : 'bg-amber-400'
+      );
+    }
+
+    async function pushRecordToFirebase(record) {
+      if (!settings.firebaseEnabled || !settings.firebaseUrl) return;
+      const url = getFirebaseEndpoint(`admissions/${encodeURIComponent(record.id)}`);
+      if (!url) return;
+      try {
+        setSyncBadge('syncing', 'Syncing Cloud...');
+        const res = await fetch(url, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(record)
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        setSyncBadge('synced', 'Cloud Synced');
+      } catch (err) {
+        setSyncBadge('error', 'Cloud Sync Offline');
+      }
+    }
+
+    async function deleteRecordFromFirebase(id) {
+      if (!settings.firebaseEnabled || !settings.firebaseUrl) return;
+      const url = getFirebaseEndpoint(`admissions/${encodeURIComponent(id)}`);
+      if (!url) return;
+      try {
+        await fetch(url, { method: 'DELETE' });
+      } catch (err) {
+        // Ignore network failure while offline
+      }
+    }
+
+    async function syncWithFirebaseNow(notifyUser) {
+      const admUrl = getFirebaseEndpoint('admissions');
+      if (!admUrl) {
+        setSyncBadge('offline', 'Offline Local Mode');
+        if (notifyUser) showToast('Enter a Firebase Realtime Database URL in Setup first.', 'info');
+        return false;
+      }
+
+      try {
+        setSyncBadge('syncing', 'Syncing Cloud...');
+        const res = await fetch(admUrl);
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const cloudData = await res.json();
+
+        // Merge local and cloud records by record.id
+        const map = new Map();
+        records.forEach(r => map.set(r.id, r));
+        if (cloudData && typeof cloudData === 'object') {
+          Object.values(cloudData).forEach(r => {
+            if (r && r.id) {
+              const existing = map.get(r.id);
+              if (!existing || (r.updatedAt || '') >= (existing.updatedAt || '')) {
+                map.set(r.id, r);
+              }
+            }
+          });
+        }
+
+        records = Array.from(map.values()).sort((a, b) => (b.id || '').localeCompare(a.id || ''));
+        saveRecordsLocal();
+        renderRegisterList();
+
+        // Push merged set back so local-only records also appear in cloud
+        const payload = {};
+        records.forEach(r => { payload[r.id] = r; });
+        await fetch(admUrl, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        setSyncBadge('synced', 'Cloud Synced');
+        if (notifyUser) showToast(`Synced ${records.length} records with Firebase Cloud!`, 'success');
+        return true;
+      } catch (err) {
+        setSyncBadge('error', 'Cloud Sync Error');
+        if (notifyUser) showToast('Could not connect to Firebase URL. Check URL & Database Rules.', 'error');
+        return false;
+      }
+    }
+
+    async function testAndSyncFirebase() {
+      settings.firebaseEnabled = document.getElementById('cfgFirebaseEnabled').checked;
+      settings.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim();
+      settings.firebaseSecret = document.getElementById('cfgFirebaseSecret').value.trim();
+      saveSettingsLocal();
+      applySettingsToUI();
+      await syncWithFirebaseNow(true);
+    }
+
+    /* -----------------------------------------------------------------------
+       3. UI SYNCHRONIZATION
+       ----------------------------------------------------------------------- */
+    function buildClassFeeInputs() {
+      const grid = document.getElementById('classFeeInputsGrid');
+      grid.innerHTML = ALL_CLASSES.map(cls => `
+        <div>
+          <label for="fee_${cls.replace(/\s+/g, '')}" class="block text-xs font-bold text-slate-700 mb-1">${cls} Fee (₹)</label>
+          <input type="number" id="fee_${cls.replace(/\s+/g, '')}" min="0" value="${settings.classFees[cls] ?? 240}" class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm font-bold outline-none" />
+        </div>
+      `).join('');
+    }
+
+    function applySettingsToUI() {
+      document.title = `${settings.schoolName} — Official Admission Portal`;
+      document.getElementById('hdrSchoolName').textContent = settings.schoolName;
+      document.getElementById('hdrSchoolAddress').textContent = settings.schoolAddress;
+      document.getElementById('hdrSession').textContent = settings.session;
+      document.getElementById('hdrUdise').textContent = settings.udiseCode || 'N/A';
+      document.getElementById('hdrBoard').textContent = settings.board || 'WBBSE & WBCHSE';
+      document.getElementById('footerSchoolName').textContent = settings.schoolName;
+
+      // Header Logo
+      const hdrImg = document.getElementById('hdrLogoImg');
+      const hdrCrest = document.getElementById('hdrDefaultCrest');
+      if (settings.logoDataUrl) {
+        hdrImg.src = settings.logoDataUrl;
+        hdrImg.classList.remove('hidden');
+        hdrCrest.classList.add('hidden');
+      } else {
+        hdrImg.classList.add('hidden');
+        hdrCrest.classList.remove('hidden');
+      }
+
+      // Sync status badge
+      if (settings.firebaseEnabled && settings.firebaseUrl) {
+        setSyncBadge('synced', 'Cloud Sync Active');
+        document.getElementById('manualCloudSyncBtn').classList.remove('hidden');
+      } else {
+        setSyncBadge('offline', 'Offline Local Mode');
+        document.getElementById('manualCloudSyncBtn').classList.add('hidden');
+      }
+
+      // Home Landing Page Info
+      document.getElementById('homeNoticeTitle').textContent = settings.noticeTitle;
+      document.getElementById('homeNoticeBody').textContent = settings.noticeBody;
+      document.getElementById('homePhone').textContent = settings.phone;
+      document.getElementById('homeEmail').textContent = settings.email;
+      document.getElementById('homeHours').textContent = settings.officeHours;
+      document.getElementById('homeRegisterCount').textContent = records.length;
+      document.getElementById('regCountBadge').textContent = records.length;
+      document.getElementById('pinHintValue').textContent = settings.officePin;
+
+      // Payment Gateway & Bank Details across Form & Fee Counter
+      const gwLabel = settings.gatewayLabel || 'Pay Online Now (School Gateway) ↗';
+      document.getElementById('formGatewayPayBtn').textContent = gwLabel;
+      document.getElementById('formGatewaySubtext').textContent = settings.gatewayUrl
+        ? `Linked Gateway: ${settings.gatewayUrl}`
+        : 'Tip: Configure your Razorpay / PayU / SBI Collect URL in School Setup, or transfer directly to the school bank account below.';
+
+      document.getElementById('formBankHolderDisplay').textContent = settings.bankHolder || settings.schoolName;
+      document.getElementById('formBankNameDisplay').textContent = settings.bankName || '—';
+      document.getElementById('formBankAccDisplay').textContent = settings.bankAccNo || '—';
+      document.getElementById('formBankIfscDisplay').textContent = settings.bankIfsc || '—';
+      document.getElementById('formUpiIdText').textContent = settings.upiId;
+
+      document.getElementById('payBankHolderDisplay').textContent = settings.bankHolder || settings.schoolName;
+      document.getElementById('payBankNameDisplay').textContent = settings.bankName || '—';
+      document.getElementById('payBankAccDisplay').textContent = settings.bankAccNo || '—';
+      document.getElementById('payBankIfscDisplay').textContent = settings.bankIfsc || '—';
+      document.getElementById('payUpiIdText').textContent = settings.upiId;
+
+      // Setup Form Inputs
+      document.getElementById('cfgSchoolName').value = settings.schoolName;
+      document.getElementById('cfgAddress').value = settings.schoolAddress;
+      document.getElementById('cfgUdise').value = settings.udiseCode;
+      document.getElementById('cfgBoard').value = settings.board;
+      document.getElementById('cfgSession').value = settings.session;
+      document.getElementById('cfgPhone').value = settings.phone;
+      document.getElementById('cfgEmail').value = settings.email;
+      document.getElementById('cfgHours').value = settings.officeHours;
+      document.getElementById('cfgOfficePin').value = settings.officePin;
+      document.getElementById('cfgNoticeTitle').value = settings.noticeTitle;
+      document.getElementById('cfgNoticeBody').value = settings.noticeBody;
+      document.getElementById('cfgGatewayUrl').value = settings.gatewayUrl || '';
+      document.getElementById('cfgGatewayLabel').value = settings.gatewayLabel || '';
+      document.getElementById('cfgUpiId').value = settings.upiId;
+      document.getElementById('cfgBankHolder').value = settings.bankHolder || settings.schoolName;
+      document.getElementById('cfgBankName').value = settings.bankName || '';
+      document.getElementById('cfgBankAccNo').value = settings.bankAccNo || '';
+      document.getElementById('cfgBankIfsc').value = settings.bankIfsc || '';
+      document.getElementById('cfgFirebaseEnabled').checked = !!settings.firebaseEnabled;
+      document.getElementById('cfgFirebaseUrl').value = settings.firebaseUrl || '';
+      document.getElementById('cfgFirebaseSecret').value = settings.firebaseSecret || '';
+
+      ALL_CLASSES.forEach(cls => {
+        const el = document.getElementById(`fee_${cls.replace(/\s+/g, '')}`);
+        if (el) el.value = settings.classFees[cls] ?? 240;
+      });
+
+      const sImg = document.getElementById('setupLogoImg');
+      const sPh = document.getElementById('setupLogoPlaceholder');
+      const sClr = document.getElementById('setupLogoClearBtn');
+      if (settings.logoDataUrl) {
+        sImg.src = settings.logoDataUrl;
+        sImg.classList.remove('hidden');
+        sPh.classList.add('hidden');
+        sClr.classList.remove('hidden');
+      } else {
+        sImg.classList.add('hidden');
+        sPh.classList.remove('hidden');
+        sClr.classList.add('hidden');
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       4. NAVIGATION & PIN SECURITY
+       ----------------------------------------------------------------------- */
+    function navigateTo(view) {
+      ['home', 'form', 'payment', 'status', 'register', 'setup'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (view === 'payment') {
+        document.getElementById('payReceiptNo').value = generateNextReceiptNo();
+        onStandaloneClassChange();
+        toggleStandalonePayPanel();
+      }
+      if (view === 'register') {
+        renderRegisterList();
+      }
+    }
+
+    function requestProtectedView(view) {
+      if (isOfficeUnlocked || !settings.officePin) {
+        navigateTo(view);
+        return;
+      }
+      pendingProtectedView = view;
+      document.getElementById('pinInput').value = '';
+      document.getElementById('pinModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('pinInput').focus(), 60);
+    }
+
+    function closePinModal() {
+      document.getElementById('pinModal').classList.add('hidden');
+      pendingProtectedView = '';
+    }
+
+    function verifyOfficePin() {
+      const val = document.getElementById('pinInput').value.trim();
+      if (val === String(settings.officePin)) {
+        isOfficeUnlocked = true;
+        const target = pendingProtectedView;
+        closePinModal();
+        navigateTo(target);
+      } else {
+        showToast('Incorrect Office PIN. Default is 1234.', 'error');
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       5. ADMISSION FORM TRACKS & FEE LOGIC
+       ----------------------------------------------------------------------- */
+    function openAdmissionForm(track) {
+      resetAdmissionForm(track);
+      navigateTo('form');
+    }
+
+    function toggleFormTrack() {
+      const cur = document.getElementById('formType').value;
+      configureFormTrack(cur === 'general' ? 'hs' : 'general');
+    }
+
+    function configureFormTrack(track) {
+      document.getElementById('formType').value = track;
+      const clsSelect = document.getElementById('classApplying');
+      const streamGrp = document.getElementById('hsStreamGroup');
+      const subjBox = document.getElementById('hsSubjectsBox');
+      const badge = document.getElementById('formTrackBadge');
+      const swBtn = document.getElementById('switchTrackBtn');
+
+      if (track === 'hs') {
+        badge.textContent = 'Higher Secondary Admission (Class XI – XII)';
+        badge.className = 'px-3 py-1.5 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold';
+        swBtn.textContent = 'Switch to Class V–X Form';
+        clsSelect.innerHTML = `
+          <option value="Class XI">Class XI</option>
+          <option value="Class XII">Class XII</option>
+        `;
+        streamGrp.classList.remove('hidden');
+        subjBox.classList.remove('hidden');
+        renderHsSubjects();
+      } else {
+        badge.textContent = 'Secondary Admission (Class V – X)';
+        badge.className = 'px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-800 text-xs font-extrabold';
+        swBtn.textContent = 'Switch to Class XI–XII (HS)';
+        clsSelect.innerHTML = `
+          <option value="Class V">Class V</option>
+          <option value="Class VI">Class VI</option>
+          <option value="Class VII">Class VII</option>
+          <option value="Class VIII">Class VIII</option>
+          <option value="Class IX">Class IX</option>
+          <option value="Class X">Class X</option>
+        `;
+        streamGrp.classList.add('hidden');
+        subjBox.classList.add('hidden');
+        document.getElementById('hsStream').value = '';
+      }
+
+      if (!document.getElementById('recId').value) {
+        onClassChangeUpdateFee();
+      }
+    }
+
+    function onClassChangeUpdateFee() {
+      const cls = document.getElementById('classApplying').value;
+      const fee = settings.classFees[cls] ?? 240;
+      document.getElementById('formFeeAmount').value = fee;
+      refreshFormUpiWidgets();
+    }
+
+    function onStandaloneClassChange() {
+      const cls = document.getElementById('payClass').value;
+      const fee = settings.classFees[cls] ?? 240;
+      document.getElementById('payAmount').value = fee;
+      refreshStandaloneUpiWidgets();
+    }
+
+    function renderHsSubjects(selected = []) {
+      const stream = document.getElementById('hsStream').value || 'Science';
+      const items = HS_ELECTIVES[stream] || HS_ELECTIVES.Science;
+      document.getElementById('hsSubjectList').innerHTML = items.map(sub => `
+        <label class="flex items-center gap-2 p-2.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold cursor-pointer">
+          <input type="checkbox" name="hsElective" value="${escapeHtml(sub)}" ${selected.includes(sub) ? 'checked' : ''} class="w-4 h-4 accent-navy-900" />
+          <span>${escapeHtml(sub)}</span>
+        </label>
+      `).join('');
+    }
+
+    function generateNextAdmNo() {
+      const prefix = `ADM-${settings.session}-`;
+      let max = 0;
+      records.forEach(r => {
+        if (r.admissionNo && r.admissionNo.startsWith(prefix)) {
+          const num = parseInt(r.admissionNo.slice(prefix.length), 10);
+          if (!isNaN(num) && num > max) max = num;
+        }
+      });
+      return prefix + String(max + 1).padStart(4, '0');
+    }
+
+    function generateNextReceiptNo() {
+      const prefix = `RCP-${settings.session}-`;
+      let max = 0;
+      records.forEach(r => {
+        if (r.receiptNo && r.receiptNo.startsWith(prefix)) {
+          const num = parseInt(r.receiptNo.slice(prefix.length), 10);
+          if (!isNaN(num) && num > max) max = num;
+        }
+      });
+      return prefix + String(max + 1).padStart(4, '0');
+    }
+
+    function resetAdmissionForm(trackOverride) {
+      const track = trackOverride || document.getElementById('formType').value || 'general';
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('admissionForm').reset();
+      document.getElementById('recId').value = '';
+      document.getElementById('admNo').value = generateNextAdmNo();
+      document.getElementById('admDate').value = today;
+      document.getElementById('stuNationality').value = 'Indian';
+      document.getElementById('formPayStatus').value = 'Paid';
+      document.getElementById('formReceiptNo').value = generateNextReceiptNo();
+      document.getElementById('formPayDate').value = today;
+      document.getElementById('declarationCheck').checked = true;
+      document.getElementById('editModeBanner').classList.add('hidden');
+      document.getElementById('formSubmitBtn').textContent = 'Submit Admission Application';
+      clearStudentPhoto();
+      configureFormTrack(track);
+      toggleFormPaymentPanel();
+    }
+
+    /* -----------------------------------------------------------------------
+       6. ONLINE GATEWAY LAUNCHER & UPI QR GENERATOR
+       ----------------------------------------------------------------------- */
+    function launchOnlineGateway(source) {
+      const url = (settings.gatewayUrl || '').trim();
+      if (!url) {
+        showToast('No Payment Gateway URL configured yet. Add your Razorpay/PayU/SBI Collect link in School Setup, or pay via UPI / Bank Transfer below.', 'info');
+        return;
+      }
+
+      const name = source === 'form'
+        ? document.getElementById('stuName').value.trim()
+        : document.getElementById('payStuName').value.trim();
+      const cls = source === 'form'
+        ? document.getElementById('classApplying').value
+        : document.getElementById('payClass').value;
+      const amt = source === 'form'
+        ? document.getElementById('formFeeAmount').value
+        : document.getElementById('payAmount').value;
+
+      try {
+        const targetUrl = new URL(url);
+        if (name) targetUrl.searchParams.set('student_name', name);
+        if (cls) targetUrl.searchParams.set('class', cls);
+        if (amt) targetUrl.searchParams.set('amount', amt);
+        window.open(targetUrl.toString(), '_blank', 'noopener,noreferrer');
+      } catch (e) {
+        window.open(url, '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    function toggleFormPaymentPanel() {
+      const mode = document.querySelector('input[name="formPayMode"]:checked')?.value || 'Online';
+      document.getElementById('formOnlineBox').classList.toggle('hidden', mode !== 'Online');
+      document.getElementById('formUpiBox').classList.toggle('hidden', mode !== 'UPI');
+      document.getElementById('formCashBox').classList.toggle('hidden', mode !== 'Cash');
+      if (mode === 'UPI') refreshFormUpiWidgets();
+    }
+
+    function toggleStandalonePayPanel() {
+      const mode = document.querySelector('input[name="standalonePayMode"]:checked')?.value || 'Online';
+      document.getElementById('payOnlineBox').classList.toggle('hidden', mode !== 'Online');
+      document.getElementById('payUpiBox').classList.toggle('hidden', mode !== 'UPI');
+      document.getElementById('payCashBox').classList.toggle('hidden', mode !== 'Cash');
+      if (mode === 'UPI') refreshStandaloneUpiWidgets();
+    }
+
+    function onFormPayStatusChange() {
+      const status = document.getElementById('formPayStatus').value;
+      const rcpt = document.getElementById('formReceiptNo');
+      if (status === 'Paid') {
+        if (!rcpt.value || rcpt.value === 'PENDING') rcpt.value = generateNextReceiptNo();
+      } else {
+        rcpt.value = 'PENDING';
+      }
+    }
+
+    function buildUpiUri(amount, note) {
+      const pa = encodeURIComponent(settings.upiId || 'margramhighschool@upi');
+      const pn = encodeURIComponent(settings.bankHolder || settings.schoolName);
+      const am = encodeURIComponent((parseFloat(amount) || 0).toFixed(2));
+      const tn = encodeURIComponent(note || 'School Admission Fee');
+      return `upi://pay?pa=${pa}&pn=${pn}&am=${am}&cu=INR&tn=${tn}`;
+    }
+
+    function refreshFormUpiWidgets() {
+      const amt = document.getElementById('formFeeAmount').value;
+      const adm = document.getElementById('admNo').value;
+      const uri = buildUpiUri(amt, `Admission Fee ${adm}`);
+      document.getElementById('formUpiDeepLink').href = uri;
+      QR_GENERATOR.draw(document.getElementById('formUpiCanvas'), uri);
+    }
+
+    function refreshStandaloneUpiWidgets() {
+      const amt = document.getElementById('payAmount').value;
+      const adm = document.getElementById('payAdmNo').value || 'Admission Fee';
+      const uri = buildUpiUri(amt, `Fee ${adm}`);
+      document.getElementById('payUpiDeepLink').href = uri;
+      QR_GENERATOR.draw(document.getElementById('payUpiCanvas'), uri);
+    }
+
+    /* Offline ISO/IEC 18004 QR Matrix Renderer */
+    const QR_GENERATOR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      const gfMul = (a, b) => (a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]]);
+
+      function rsEncode(data, ecLen) {
+        let poly = [1];
+        for (let i = 0; i < ecLen; i++) {
+          const next = new Array(poly.length + 1).fill(0);
+          for (let j = 0; j < poly.length; j++) {
+            next[j] ^= poly[j];
+            next[j + 1] ^= gfMul(poly[j], EXP[i]);
+          }
+          poly = next;
+        }
+        const res = new Array(ecLen).fill(0);
+        for (let i = 0; i < data.length; i++) {
+          const factor = data[i] ^ res[0];
+          res.shift();
+          res.push(0);
+          for (let j = 0; j < ecLen; j++) res[j] ^= gfMul(poly[j + 1], factor);
+        }
+        return res;
+      }
+
+      const VERSIONS = [
+        [2, 44, 34, 10, 1, 18],
+        [3, 70, 55, 15, 1, 22],
+        [4, 100, 80, 20, 1, 26],
+        [5, 134, 108, 26, 1, 30],
+        [6, 172, 136, 18, 2, 34]
+      ];
+
+      function draw(canvas, text) {
+        if (!canvas) return;
+        const bytes = Array.from(new TextEncoder().encode(text));
+        let cfg = VERSIONS[VERSIONS.length - 1];
+        for (const v of VERSIONS) {
+          if (bytes.length + 2 <= v[2]) { cfg = v; break; }
+        }
+        const [ver, , dataCw, ecPerBlock, numBlocks, alignPos] = cfg;
+        const size = ver * 4 + 17;
+
+        const bits = [];
+        const push = (val, len) => { for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+        push(0b0100, 4);
+        push(bytes.length, 8);
+        bytes.forEach(b => push(b, 8));
+        push(0, Math.min(4, dataCw * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const dataBytes = [];
+        for (let i = 0; i < bits.length; i += 8) {
+          let b = 0;
+          for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+          dataBytes.push(b);
+        }
+        const pads = [0xec, 0x11];
+        let p = 0;
+        while (dataBytes.length < dataCw) dataBytes.push(pads[p++ % 2]);
+
+        const blockLen = Math.floor(dataCw / numBlocks);
+        const dBlocks = [], eBlocks = [];
+        for (let b = 0; b < numBlocks; b++) {
+          const sl = dataBytes.slice(b * blockLen, (b + 1) * blockLen);
+          dBlocks.push(sl);
+          eBlocks.push(rsEncode(sl, ecPerBlock));
+        }
+        const finalBytes = [];
+        for (let i = 0; i < blockLen; i++) for (let b = 0; b < numBlocks; b++) finalBytes.push(dBlocks[b][i]);
+        for (let i = 0; i < ecPerBlock; i++) for (let b = 0; b < numBlocks; b++) finalBytes.push(eBlocks[b][i]);
+
+        const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const func = Array.from({ length: size }, () => new Uint8Array(size));
+        const set = (r, c, val, isFunc = true) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mat[r][c] = val ? 1 : 0;
+            if (isFunc) func[r][c] = 1;
+          }
+        };
+
+        const finder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const inB = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const onB = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inC = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              set(r0 + dr, c0 + dc, inB && (onB || inC));
+            }
+          }
+        };
+        finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+
+        for (let dr = -2; dr <= 2; dr++) {
+          for (let dc = -2; dc <= 2; dc++) {
+            set(alignPos + dr, alignPos + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+          }
+        }
+        for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+        set(size - 8, 8, 1);
+
+        for (let i = 0; i < 9; i++) { if (!func[8][i]) set(8, i, 0); if (!func[i][8]) set(i, 8, 0); }
+        for (let i = 0; i < 8; i++) { set(8, size - 1 - i, 0); set(size - 1 - i, 8, 0); }
+
+        const stream = [];
+        finalBytes.forEach(byte => { for (let i = 7; i >= 0; i--) stream.push((byte >> i) & 1); });
+        let ptr = 0, up = true;
+        for (let col = size - 1; col >= 1; col -= 2) {
+          if (col === 6) col--;
+          for (let step = 0; step < size; step++) {
+            const r = up ? size - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = col - dx;
+              if (!func[r][c]) {
+                const bit = ptr < stream.length ? stream[ptr++] : 0;
+                mat[r][c] = ((r + c) % 2 === 0) ? bit ^ 1 : bit;
+              }
+            }
+          }
+          up = !up;
+        }
+
+        const fmt = 0x77c4;
+        for (let i = 0; i < 15; i++) {
+          const bit = (fmt >> i) & 1;
+          if (i < 6) set(i, 8, bit);
+          else if (i < 8) set(i + 1, 8, bit);
+          else set(size - 15 + i, 8, bit);
+          if (i < 8) set(8, size - 1 - i, bit);
+          else if (i < 9) set(8, 15 - i, bit);
+          else set(8, 14 - i, bit);
+        }
+
+        const ctx = canvas.getContext('2d');
+        const quiet = 2;
+        const scale = canvas.width / (size + quiet * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = '#0f172a';
+        for (let r = 0; r < size; r++) {
+          for (let c = 0; c < size; c++) {
+            if (mat[r][c] === 1) {
+              ctx.fillRect(Math.floor((c + quiet) * scale), Math.floor((r + quiet) * scale), Math.ceil(scale), Math.ceil(scale));
+            }
+          }
+        }
+      }
+      return { draw };
+    })();
+
+    /* -----------------------------------------------------------------------
+       7. FORM SUBMISSION, EVENTS & IMAGE COMPRESSION
+       ----------------------------------------------------------------------- */
+    function bindEvents() {
+      document.getElementById('stuDob').addEventListener('change', calculateAge);
+
+      const sameCb = document.getElementById('sameAddrCheck');
+      const presEl = document.getElementById('presentAddr');
+      const permEl = document.getElementById('permAddr');
+      sameCb.addEventListener('change', () => {
+        if (sameCb.checked) {
+          permEl.value = presEl.value;
+          permEl.setAttribute('readonly', true);
+          permEl.classList.add('bg-slate-50');
+        } else {
+          permEl.removeAttribute('readonly');
+          permEl.classList.remove('bg-slate-50');
+        }
+      });
+      presEl.addEventListener('input', () => { if (sameCb.checked) permEl.value = presEl.value; });
+
+      document.getElementById('stuPhotoInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        compressImage(file, 300, 0.8, url => {
+          currentPhotoData = url;
+          const img = document.getElementById('stuPhotoImg');
+          img.src = url;
+          img.classList.remove('hidden');
+          document.getElementById('stuPhotoPlaceholder').classList.add('hidden');
+          document.getElementById('stuPhotoClearBtn').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('setupLogoInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        compressImage(file, 260, 0.85, url => {
+          settings.logoDataUrl = url;
+          const img = document.getElementById('setupLogoImg');
+          img.src = url;
+          img.classList.remove('hidden');
+          document.getElementById('setupLogoPlaceholder').classList.add('hidden');
+          document.getElementById('setupLogoClearBtn').classList.remove('hidden');
+          showToast('Logo ready. Click "Save All School & Payment Settings" below.', 'info');
+        });
+      });
+
+      document.getElementById('admissionForm').addEventListener('submit', e => {
+        e.preventDefault();
+        submitAdmissionForm(false);
+      });
+
+      document.getElementById('standaloneFeeForm').addEventListener('submit', handleStandaloneFeeSubmit);
+
+      document.getElementById('schoolSetupForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        settings.schoolName = document.getElementById('cfgSchoolName').value.trim() || DEFAULT_SETTINGS.schoolName;
+        settings.schoolAddress = document.getElementById('cfgAddress').value.trim();
+        settings.udiseCode = document.getElementById('cfgUdise').value.trim();
+        settings.board = document.getElementById('cfgBoard').value.trim();
+        settings.session = document.getElementById('cfgSession').value.trim() || '2027';
+        settings.phone = document.getElementById('cfgPhone').value.trim();
+        settings.email = document.getElementById('cfgEmail').value.trim();
+        settings.hours = document.getElementById('cfgHours').value.trim();
+        settings.officeHours = document.getElementById('cfgHours').value.trim();
+        settings.officePin = document.getElementById('cfgOfficePin').value.trim() || '1234';
+        settings.noticeTitle = document.getElementById('cfgNoticeTitle').value.trim();
+        settings.noticeBody = document.getElementById('cfgNoticeBody').value.trim();
+
+        settings.gatewayUrl = document.getElementById('cfgGatewayUrl').value.trim();
+        settings.gatewayLabel = document.getElementById('cfgGatewayLabel').value.trim() || 'Pay Online Now (School Gateway) ↗';
+        settings.upiId = document.getElementById('cfgUpiId').value.trim() || 'margramhighschool@upi';
+        settings.bankHolder = document.getElementById('cfgBankHolder').value.trim() || settings.schoolName;
+        settings.bankName = document.getElementById('cfgBankName').value.trim();
+        settings.bankAccNo = document.getElementById('cfgBankAccNo').value.trim();
+        settings.bankIfsc = document.getElementById('cfgBankIfsc').value.trim().toUpperCase();
+
+        ALL_CLASSES.forEach(cls => {
+          const el = document.getElementById(`fee_${cls.replace(/\s+/g, '')}`);
+          if (el) settings.classFees[cls] = parseFloat(el.value) || 0;
+        });
+
+        settings.firebaseEnabled = document.getElementById('cfgFirebaseEnabled').checked;
+        settings.firebaseUrl = document.getElementById('cfgFirebaseUrl').value.trim();
+        settings.firebaseSecret = document.getElementById('cfgFirebaseSecret').value.trim();
+
+        saveSettingsLocal();
+        applySettingsToUI();
+        refreshFormUpiWidgets();
+        refreshStandaloneUpiWidgets();
+        showToast('School profile, payment links & fees saved!', 'success');
+
+        if (settings.firebaseEnabled && settings.firebaseUrl) {
+          await syncWithFirebaseNow(false);
+        }
+      });
+
+      document.getElementById('restoreJsonInput').addEventListener('change', handleJsonRestore);
+      document.getElementById('pinInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') verifyOfficePin();
+      });
+    }
+
+    function compressImage(file, maxDim, quality, callback) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          let w = img.width, h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h >= w && h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          callback(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearStudentPhoto() {
+      currentPhotoData = '';
+      document.getElementById('stuPhotoInput').value = '';
+      document.getElementById('stuPhotoImg').classList.add('hidden');
+      document.getElementById('stuPhotoPlaceholder').classList.remove('hidden');
+      document.getElementById('stuPhotoClearBtn').classList.add('hidden');
+    }
+
+    function clearSchoolLogo() {
+      settings.logoDataUrl = '';
+      document.getElementById('setupLogoInput').value = '';
+      document.getElementById('setupLogoImg').classList.add('hidden');
+      document.getElementById('setupLogoPlaceholder').classList.remove('hidden');
+      document.getElementById('setupLogoClearBtn').classList.add('hidden');
+    }
+
+    function calculateAge() {
+      const val = document.getElementById('stuDob').value;
+      const out = document.getElementById('stuAge');
+      if (!val) { out.value = ''; return; }
+      const dob = new Date(val), now = new Date();
+      let yrs = now.getFullYear() - dob.getFullYear();
+      let mos = now.getMonth() - dob.getMonth();
+      let days = now.getDate() - dob.getDate();
+      if (days < 0) { mos -= 1; days += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); }
+      if (mos < 0) { yrs -= 1; mos += 12; }
+      out.value = yrs < 0 ? 'Future Date' : `${yrs} Yrs, ${mos} Mos, ${days} Days`;
+    }
+
+    async function submitAdmissionForm(openPrintAfter) {
+      const studentName = document.getElementById('stuName').value.trim().toUpperCase();
+      const dob = document.getElementById('stuDob').value;
+      const gender = document.getElementById('stuGender').value;
+      const classApplying = document.getElementById('classApplying').value;
+      const formType = document.getElementById('formType').value;
+      const stream = document.getElementById('hsStream').value;
+      const fatherName = document.getElementById('fatherName').value.trim();
+      const fatherMobile = document.getElementById('fatherMobile').value.trim();
+      const motherName = document.getElementById('motherName').value.trim();
+      const presentAddress = document.getElementById('presentAddr').value.trim();
+
+      if (!studentName) return showToast('Please enter Student\'s Full Name.', 'error');
+      if (!dob) return showToast('Please select Date of Birth.', 'error');
+      if (!gender) return showToast('Please select Gender.', 'error');
+      if (!classApplying) return showToast('Please select Class Applying For.', 'error');
+      if (formType === 'hs' && !stream) return showToast('Please select Stream (Science / Arts / Commerce).', 'error');
+      if (!fatherName) return showToast('Please enter Father\'s Name.', 'error');
+      if (!fatherMobile) return showToast('Please enter Father\'s Mobile Number.', 'error');
+      if (!motherName) return showToast('Please enter Mother\'s Name.', 'error');
+      if (!presentAddress) return showToast('Please enter Present Residential Address.', 'error');
+      if (!document.getElementById('declarationCheck').checked) {
+        return showToast('Please confirm the Parent/Guardian Declaration box.', 'error');
+      }
+
+      const electives = Array.from(document.querySelectorAll('input[name="hsElective"]:checked')).map(el => el.value);
+      const paymentMode = document.querySelector('input[name="formPayMode"]:checked')?.value || 'Online';
+      const paymentStatus = document.getElementById('formPayStatus').value || 'Paid';
+      const existingId = document.getElementById('recId').value;
+
+      let paymentRef = '', paymentChannel = '';
+      if (paymentMode === 'Online') {
+        paymentRef = document.getElementById('formOnlineTxnId').value.trim().toUpperCase();
+        paymentChannel = document.getElementById('formOnlineChannel').value.trim() || 'Online Payment Gateway';
+      } else if (paymentMode === 'UPI') {
+        paymentRef = document.getElementById('formUpiUtr').value.trim().toUpperCase();
+        paymentChannel = document.getElementById('formUpiApp').value.trim() || settings.upiId;
+      } else {
+        paymentRef = document.getElementById('formCashVoucher').value.trim().toUpperCase();
+        paymentChannel = document.getElementById('formCashClerk').value.trim() || 'Office Cash Counter';
+      }
+
+      const receiptNo = paymentStatus === 'Paid'
+        ? (document.getElementById('formReceiptNo').value && document.getElementById('formReceiptNo').value !== 'PENDING'
+            ? document.getElementById('formReceiptNo').value
+            : generateNextReceiptNo())
+        : 'PENDING';
+
+      const record = {
+        id: existingId || 'ADM_' + Date.now(),
+        session: settings.session,
+        formType,
+        admissionNo: document.getElementById('admNo').value,
+        admissionDate: document.getElementById('admDate').value,
+        photo: currentPhotoData,
+        studentName,
+        dob,
+        ageText: document.getElementById('stuAge').value,
+        gender,
+        bloodGroup: document.getElementById('stuBlood').value,
+        nationality: document.getElementById('stuNationality').value.trim() || 'Indian',
+        religion: document.getElementById('stuReligion').value,
+        socialCategory: document.getElementById('stuCategory').value,
+        studentAadhaar: document.getElementById('stuAadhaar').value.trim(),
+        penId: document.getElementById('stuPen').value.trim(),
+        classApplying,
+        stream: formType === 'hs' ? stream : '',
+        electives: formType === 'hs' ? electives : [],
+        lastClass: document.getElementById('lastClass').value.trim(),
+        lastSchool: document.getElementById('lastSchool').value.trim(),
+        marksObtained: document.getElementById('marksObtained').value.trim(),
+        tcNo: document.getElementById('tcNo').value.trim(),
+        tcDate: document.getElementById('tcDate').value,
+        fatherName,
+        fatherOcc: document.getElementById('fatherOcc').value.trim(),
+        fatherMobile,
+        fatherAadhaar: document.getElementById('fatherAadhaar').value.trim(),
+        motherName,
+        motherOcc: document.getElementById('motherOcc').value.trim(),
+        motherMobile: document.getElementById('motherMobile').value.trim(),
+        motherAadhaar: document.getElementById('motherAadhaar').value.trim(),
+        presentAddress,
+        permanentAddress: document.getElementById('permAddr').value.trim() || presentAddress,
+        bankAcc: document.getElementById('bankAcc').value.trim(),
+        bankBranch: document.getElementById('bankBranch').value.trim(),
+        bankIfsc: document.getElementById('bankIfsc').value.trim().toUpperCase(),
+        feeAmount: parseFloat(document.getElementById('formFeeAmount').value) || 0,
+        paymentStatus,
+        paymentMode,
+        paymentRef,
+        paymentChannel,
+        paymentDate: document.getElementById('formPayDate').value || new Date().toISOString().split('T')[0],
+        receiptNo,
+        updatedAt: new Date().toISOString()
+      };
+
+      if (existingId) {
+        const idx = records.findIndex(r => r.id === existingId);
+        if (idx !== -1) records[idx] = record;
+        showToast(`Application ${record.admissionNo} updated!`, 'success');
+      } else {
+        records.unshift(record);
+        showToast(`Application ${record.admissionNo} submitted successfully!`, 'success');
+      }
+
+      saveRecordsLocal();
+      pushRecordToFirebase(record);
+      resetAdmissionForm(formType);
+
+      if (openPrintAfter) {
+        openPrintModal(record.id);
+      } else {
+        navigateTo('status');
+        document.getElementById('statusSearchInput').value = record.admissionNo;
+        runStatusSearch();
+      }
+    }
+
+    /* -----------------------------------------------------------------------
+       8. STANDALONE FEE PAYMENT & STATUS SEARCH
+       ----------------------------------------------------------------------- */
+    function fetchApplicantForFee() {
+      const q = document.getElementById('payLookupInput').value.trim().toUpperCase();
+      if (!q) return showToast('Enter an Admission Number first.', 'info');
+      const match = records.find(r => r.admissionNo.toUpperCase() === q);
+      if (!match) return showToast('No submitted application found for that Admission No.', 'error');
+
+      document.getElementById('payAdmNo').value = match.admissionNo;
+      document.getElementById('payStuName').value = match.studentName;
+      document.getElementById('payClass').value = match.classApplying;
+      document.getElementById('payGuardian').value = match.fatherName;
+      document.getElementById('payAmount').value = match.feeAmount || (settings.classFees[match.classApplying] ?? 240);
+      refreshStandaloneUpiWidgets();
+      showToast(`Loaded application for ${match.studentName}`, 'success');
+    }
+
+    async function handleStandaloneFeeSubmit(e) {
+      e.preventDefault();
+      const admNo = document.getElementById('payAdmNo').value.trim().toUpperCase();
+      const stuName = document.getElementById('payStuName').value.trim().toUpperCase();
+      const cls = document.getElementById('payClass').value;
+      const guardian = document.getElementById('payGuardian').value.trim();
+      const amount = parseFloat(document.getElementById('payAmount').value) || 0;
+      const mode = document.querySelector('input[name="standalonePayMode"]:checked')?.value || 'Online';
+
+      if (!admNo || !stuName) return showToast('Please enter Admission Number and Student Name.', 'error');
+
+      let paymentRef = '', paymentChannel = '';
+      if (mode === 'Online') {
+        paymentRef = document.getElementById('payOnlineTxnId').value.trim().toUpperCase();
+        paymentChannel = document.getElementById('payOnlineChannel').value.trim() || 'Online Payment Gateway';
+        if (!paymentRef) return showToast('Please enter the Online Transaction / Gateway ID.', 'error');
+      } else if (mode === 'UPI') {
+        paymentRef = document.getElementById('payUpiUtr').value.trim().toUpperCase();
+        paymentChannel = document.getElementById('payUpiApp').value.trim() || settings.upiId;
+        if (!paymentRef) return showToast('Please enter the 12-digit UPI UTR / Reference No.', 'error');
+      } else {
+        paymentRef = document.getElementById('payCashVoucher').value.trim().toUpperCase() || ('CSH-' + Math.floor(1000 + Math.random() * 9000));
+        paymentChannel = document.getElementById('payCashClerk').value.trim() || 'Office Cash Counter';
+      }
+
+      const existing = records.find(r => r.admissionNo.toUpperCase() === admNo);
+      const rcptNo = (existing && existing.receiptNo && existing.receiptNo !== 'PENDING')
+        ? existing.receiptNo
+        : (document.getElementById('payReceiptNo').value || generateNextReceiptNo());
+      const today = new Date().toISOString().split('T')[0];
+
+      if (existing) {
+        existing.feeAmount = amount;
+        existing.paymentStatus = 'Paid';
+        existing.paymentMode = mode;
+        existing.paymentRef = paymentRef;
+        existing.paymentChannel = paymentChannel;
+        existing.paymentDate = today;
+        existing.receiptNo = rcptNo;
+        existing.updatedAt = new Date().toISOString();
+        saveRecordsLocal();
+        await pushRecordToFirebase(existing);
+      }
+
+      showToast('Payment recorded! Opening official receipt...', 'success');
+      openStandaloneReceipt({
+        admissionNo: admNo,
+        studentName: stuName,
+        classApplying: cls,
+        fatherName: guardian || (existing ? existing.fatherName : '—'),
+        feeAmount: amount,
+        paymentMode: mode,
+        paymentRef,
+        paymentChannel,
+        receiptNo: rcptNo,
+        date: today
+      });
+    }
+
+    function runStatusSearch() {
+      const q = document.getElementById('statusSearchInput').value.trim().toLowerCase();
+      const box = document.getElementById('statusResultsBox');
+      if (!q) return showToast('Enter Admission No., Name, or Mobile Number.', 'info');
+
+      const matches = records.filter(r =>
+        (r.admissionNo && r.admissionNo.toLowerCase().includes(q)) ||
+        (r.studentName && r.studentName.toLowerCase().includes(q)) ||
+        (r.fatherMobile && r.fatherMobile.includes(q)) ||
+        (r.motherMobile && r.motherMobile.includes(q))
+      );
+
+      if (matches.length === 0) {
+        box.innerHTML = `
+          <div class="text-center py-6 px-4 bg-rose-50 border border-rose-200 rounded-2xl text-xs sm:text-sm font-bold text-rose-700">
+            No application found matching "${escapeHtml(q)}".
+          </div>
+        `;
+        return;
+      }
+
+      box.innerHTML = `<div class="space-y-3">` + matches.map(r => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 text-navy-900 font-extrabold flex items-center justify-center overflow-hidden shrink-0">
+              ${r.photo ? `<img src="${r.photo}" alt="Photo" class="w-full h-full object-cover" />` : escapeHtml(r.studentName.charAt(0))}
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[11px] font-extrabold">${escapeHtml(r.admissionNo)}</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">${escapeHtml(r.classApplying)}${r.stream ? ' (' + escapeHtml(r.stream) + ')' : ''}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">₹${r.feeAmount} • ${escapeHtml(r.paymentMode)} (${escapeHtml(r.paymentStatus || 'Paid')})</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(r.studentName)}</div>
+              <div class="text-xs text-slate-500 truncate">Father: ${escapeHtml(r.fatherName)} • Mob: ${escapeHtml(r.fatherMobile)} • Receipt: ${escapeHtml(r.receiptNo || '—')}</div>
+            </div>
+          </div>
+          <button type="button" onclick="openPrintModal('${r.id}')" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition shrink-0">
+            Print A4 Form &amp; Receipt
+          </button>
+        </div>
+      `).join('') + `</div>`;
+    }
+
+    /* -----------------------------------------------------------------------
+       9. REGISTER LIST, EDIT, DELETE & CSV/JSON EXPORT
+       ----------------------------------------------------------------------- */
+    function renderRegisterList() {
+      const container = document.getElementById('registerListContainer');
+      const q = document.getElementById('regSearchInput').value.trim().toLowerCase();
+      const cls = document.getElementById('regClassFilter').value;
+
+      const filtered = records.filter(r => {
+        const okCls = !cls || r.classApplying === cls;
+        const okQ =
+          !q ||
+          r.studentName.toLowerCase().includes(q) ||
+          r.admissionNo.toLowerCase().includes(q) ||
+          r.fatherName.toLowerCase().includes(q) ||
+          r.fatherMobile.includes(q) ||
+          (r.paymentRef && r.paymentRef.toLowerCase().includes(q));
+        return okCls && okQ;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 bg-slate-50 border border-dashed border-slate-300 rounded-2xl text-xs sm:text-sm text-slate-500">
+            No admission records match your current search or filter.
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => `
+        <div class="border border-slate-200 rounded-2xl p-4 bg-white flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-12 h-12 rounded-xl bg-indigo-50 border border-indigo-100 text-navy-900 font-extrabold flex items-center justify-center overflow-hidden shrink-0">
+              ${r.photo ? `<img src="${r.photo}" alt="Photo" class="w-full h-full object-cover" />` : escapeHtml(r.studentName.charAt(0))}
+            </div>
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 text-[11px] font-extrabold">${escapeHtml(r.admissionNo)}</span>
+                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 text-[11px] font-bold">${escapeHtml(r.classApplying)}${r.stream ? ' (' + escapeHtml(r.stream) + ')' : ''}</span>
+                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[11px] font-bold">₹${r.feeAmount} • ${escapeHtml(r.paymentMode)} (${escapeHtml(r.paymentStatus || 'Paid')})</span>
+              </div>
+              <div class="text-sm font-extrabold text-slate-900 truncate">${escapeHtml(r.studentName)}</div>
+              <div class="text-xs text-slate-500 truncate">C/O ${escapeHtml(r.fatherName)} • ${escapeHtml(r.fatherMobile)} • Ref: ${escapeHtml(r.paymentRef || '—')}</div>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 shrink-0 self-end md:self-center">
+            <button type="button" onclick="openPrintModal('${r.id}')" class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-bold text-xs transition">
+              Print A4
+            </button>
+            <button type="button" onclick="editRecord('${r.id}')" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs transition">
+              Edit
+            </button>
+            <button type="button" onclick="deleteRecord('${r.id}')" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs transition">
+              Delete
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editRecord(id) {
+      const r = records.find(item => item.id === id);
+      if (!r) return;
+
+      const track = r.formType || (r.classApplying === 'Class XI' || r.classApplying === 'Class XII' ? 'hs' : 'general');
+      configureFormTrack(track);
+
+      document.getElementById('recId').value = r.id;
+      document.getElementById('admNo').value = r.admissionNo;
+      document.getElementById('admDate').value = r.admissionDate;
+      document.getElementById('stuName').value = r.studentName;
+      document.getElementById('stuDob').value = r.dob;
+      calculateAge();
+      document.getElementById('stuGender').value = r.gender;
+      document.getElementById('stuBlood').value = r.bloodGroup || '';
+      document.getElementById('stuNationality').value = r.nationality || 'Indian';
+      document.getElementById('stuReligion').value = r.religion || '';
+      document.getElementById('stuCategory').value = r.socialCategory || 'General';
+      document.getElementById('stuAadhaar').value = r.studentAadhaar || '';
+      document.getElementById('stuPen').value = r.penId || '';
+
+      document.getElementById('classApplying').value = r.classApplying;
+      if (track === 'hs') {
+        document.getElementById('hsStream').value = r.stream || 'Science';
+        renderHsSubjects(r.electives || []);
+      }
+      document.getElementById('lastClass').value = r.lastClass || '';
+      document.getElementById('lastSchool').value = r.lastSchool || '';
+      document.getElementById('marksObtained').value = r.marksObtained || '';
+      document.getElementById('tcNo').value = r.tcNo || '';
+      document.getElementById('tcDate').value = r.tcDate || '';
+
+      document.getElementById('fatherName').value = r.fatherName;
+      document.getElementById('fatherOcc').value = r.fatherOcc || '';
+      document.getElementById('fatherMobile').value = r.fatherMobile;
+      document.getElementById('fatherAadhaar').value = r.fatherAadhaar || '';
+
+      document.getElementById('motherName').value = r.motherName;
+      document.getElementById('motherOcc').value = r.motherOcc || '';
+      document.getElementById('motherMobile').value = r.motherMobile || '';
+      document.getElementById('motherAadhaar').value = r.motherAadhaar || '';
+
+      document.getElementById('presentAddr').value = r.presentAddress;
+      document.getElementById('permAddr').value = r.permanentAddress;
+      document.getElementById('sameAddrCheck').checked = false;
+      document.getElementById('permAddr').removeAttribute('readonly');
+      document.getElementById('permAddr').classList.remove('bg-slate-50');
+
+      document.getElementById('bankAcc').value = r.bankAcc || '';
+      document.getElementById('bankBranch').value = r.bankBranch || '';
+      document.getElementById('bankIfsc').value = r.bankIfsc || '';
+      document.getElementById('formFeeAmount').value = r.feeAmount ?? 0;
+      document.getElementById('formPayStatus').value = r.paymentStatus || 'Paid';
+      document.getElementById('formReceiptNo').value = r.receiptNo || generateNextReceiptNo();
+      document.getElementById('formPayDate').value = r.paymentDate || r.admissionDate;
+
+      const mode = r.paymentMode || 'Online';
+      document.querySelectorAll('input[name="formPayMode"]').forEach(rad => { rad.checked = rad.value === mode; });
+      toggleFormPaymentPanel();
+
+      if (mode === 'Online') {
+        document.getElementById('formOnlineTxnId').value = r.paymentRef || '';
+        document.getElementById('formOnlineChannel').value = r.paymentChannel || '';
+      } else if (mode === 'UPI') {
+        document.getElementById('formUpiUtr').value = r.paymentRef || '';
+        document.getElementById('formUpiApp').value = r.paymentChannel || '';
+      } else {
+        document.getElementById('formCashVoucher').value = r.paymentRef || '';
+        document.getElementById('formCashClerk').value = r.paymentChannel || '';
+      }
+
+      if (r.photo) {
+        currentPhotoData = r.photo;
+        const img = document.getElementById('stuPhotoImg');
+        img.src = r.photo;
+        img.classList.remove('hidden');
+        document.getElementById('stuPhotoPlaceholder').classList.add('hidden');
+        document.getElementById('stuPhotoClearBtn').classList.remove('hidden');
+      } else {
+        clearStudentPhoto();
+      }
+
+      document.getElementById('editModeLabel').textContent = `${r.admissionNo} — ${r.studentName}`;
+      document.getElementById('editModeBanner').classList.remove('hidden');
+      document.getElementById('formSubmitBtn').textContent = 'Update Admission Record';
+      navigateTo('form');
+    }
+
+    function deleteRecord(id) {
+      const r = records.find(item => item.id === id);
+      if (!r) return;
+      openConfirm(
+        'Delete Admission Record?',
+        `Are you sure you want to permanently remove ${r.studentName} (${r.admissionNo})?`,
+        () => {
+          records = records.filter(item => item.id !== id);
+          saveRecordsLocal();
+          deleteRecordFromFirebase(id);
+          renderRegisterList();
+          showToast('Admission record deleted.', 'info');
+        }
+      );
+    }
+
+    /* -----------------------------------------------------------------------
+       10. SINGLE-PAGE A4 PRINTABLE DOCUMENT & RECEIPT
+       ----------------------------------------------------------------------- */
+    function openPrintModal(id) {
+      const r = records.find(item => item.id === id);
+      if (!r) return;
+
+      const logoHtml = settings.logoDataUrl
+        ? `<img src="${settings.logoDataUrl}" alt="Logo" class="w-14 h-14 object-contain" />`
+        : `<div class="w-12 h-12 rounded-full border-2 border-slate-900 flex items-center justify-center font-extrabold text-[10px]">ESTD</div>`;
+
+      const photoHtml = r.photo
+        ? `<img src="${r.photo}" alt="Student" class="w-24 h-24 object-cover border border-slate-900" />`
+        : `<div class="w-24 h-24 border border-slate-900 flex items-center justify-center text-[9px] text-slate-500 text-center p-1">Affix Passport Photo</div>`;
+
+      const hsRow = r.stream
+        ? `<tr><th>Stream (HS)</th><td><strong>${escapeHtml(r.stream)}</strong></td><th>Elective Subjects</th><td>${escapeHtml((r.electives || []).join(', ') || '—')}</td></tr>`
+        : '';
+
+      document.getElementById('a4SheetContent').innerHTML = `
+        <!-- School Letterhead -->
+        <div class="flex items-center justify-between gap-3 border-b-2 border-slate-900 pb-2 mb-2">
+          <div>${logoHtml}</div>
+          <div class="text-center flex-1">
+            <div class="text-base sm:text-lg font-extrabold uppercase tracking-wide">${escapeHtml(settings.schoolName)}</div>
+            <div class="text-[10.5px] text-slate-700">${escapeHtml(settings.schoolAddress)}</div>
+            <div class="text-[10px] font-bold mt-0.5">UDISE: ${escapeHtml(settings.udiseCode || 'N/A')} | Board: ${escapeHtml(settings.board)} | Phone: ${escapeHtml(settings.phone)}</div>
+          </div>
+          <div class="border border-slate-900 px-2 py-1 text-[10px] font-extrabold text-center">
+            SESSION<br/>${escapeHtml(r.session || settings.session)}
+          </div>
+        </div>
+
+        <!-- Form Banner + Photo -->
+        <div class="flex gap-2.5 items-start mb-2">
+          <div class="flex-1">
+            <div class="bg-slate-900 text-white text-center text-[11px] font-extrabold py-1 tracking-wider uppercase mb-1.5">
+              Official Student Admission Form
+            </div>
+            <table class="a4-table text-[10.5px]">
+              <tr>
+                <th class="w-1/4">Admission No.</th>
+                <td class="w-1/4 font-extrabold">${escapeHtml(r.admissionNo)}</td>
+                <th class="w-1/4">Application Date</th>
+                <td class="w-1/4">${escapeHtml(r.admissionDate || '—')}</td>
+              </tr>
+              <tr>
+                <th>Class Admitted</th>
+                <td class="font-extrabold">${escapeHtml(r.classApplying)}</td>
+                <th>Social Category</th>
+                <td>${escapeHtml(r.socialCategory)}</td>
+              </tr>
+              <tr>
+                <th>Student Aadhaar</th>
+                <td>${escapeHtml(r.studentAadhaar || '—')}</td>
+                <th>Banglar Shiksha / PEN</th>
+                <td>${escapeHtml(r.penId || '—')}</td>
+              </tr>
+            </table>
+          </div>
+          <div>${photoHtml}</div>
+        </div>
+
+        <!-- Section A -->
+        <div class="a4-sec-head bg-slate-200 border border-slate-400 border-b-0 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+          A. Student Personal Details
+        </div>
+        <table class="a4-table text-[10.5px] mb-2">
+          <tr>
+            <th class="w-1/4">Student's Full Name</th>
+            <td colspan="3" class="font-extrabold uppercase">${escapeHtml(r.studentName)}</td>
+          </tr>
+          <tr>
+            <th>Date of Birth</th>
+            <td>${escapeHtml(r.dob)}</td>
+            <th class="w-1/4">Calculated Age</th>
+            <td>${escapeHtml(r.ageText || '—')}</td>
+          </tr>
+          <tr>
+            <th>Gender / Blood Group</th>
+            <td>${escapeHtml(r.gender)} / ${escapeHtml(r.bloodGroup || '—')}</td>
+            <th>Nationality / Religion</th>
+            <td>${escapeHtml(r.nationality)} / ${escapeHtml(r.religion || '—')}</td>
+          </tr>
+        </table>
+
+        <!-- Section B -->
+        <div class="a4-sec-head bg-slate-200 border border-slate-400 border-b-0 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+          B. Academic &amp; Previous School Details
+        </div>
+        <table class="a4-table text-[10.5px] mb-2">
+          ${hsRow}
+          <tr>
+            <th class="w-1/4">Previous School</th>
+            <td colspan="3">${escapeHtml(r.lastSchool || 'Fresh Admission')}</td>
+          </tr>
+          <tr>
+            <th>Last Class Passed</th>
+            <td>${escapeHtml(r.lastClass || '—')}</td>
+            <th class="w-1/4">Marks / Percentage</th>
+            <td>${escapeHtml(r.marksObtained || '—')}</td>
+          </tr>
+          <tr>
+            <th>TC Number</th>
+            <td>${escapeHtml(r.tcNo || '—')}</td>
+            <th>TC Issue Date</th>
+            <td>${escapeHtml(r.tcDate || '—')}</td>
+          </tr>
+        </table>
+
+        <!-- Section C -->
+        <div class="a4-sec-head bg-slate-200 border border-slate-400 border-b-0 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+          C. Parent / Guardian &amp; Residential Address
+        </div>
+        <table class="a4-table text-[10.5px] mb-2">
+          <tr>
+            <th class="w-1/4">Father's Name</th>
+            <td><strong>${escapeHtml(r.fatherName)}</strong></td>
+            <th class="w-1/4">Occupation / Mobile</th>
+            <td>${escapeHtml(r.fatherOcc || '—')} | <strong>${escapeHtml(r.fatherMobile)}</strong></td>
+          </tr>
+          <tr>
+            <th>Mother's Name</th>
+            <td><strong>${escapeHtml(r.motherName)}</strong></td>
+            <th>Occupation / Mobile</th>
+            <td>${escapeHtml(r.motherOcc || '—')} | ${escapeHtml(r.motherMobile || '—')}</td>
+          </tr>
+          <tr>
+            <th>Father's Aadhaar</th>
+            <td>${escapeHtml(r.fatherAadhaar || '—')}</td>
+            <th>Mother's Aadhaar</th>
+            <td>${escapeHtml(r.motherAadhaar || '—')}</td>
+          </tr>
+          <tr>
+            <th>Present Address</th>
+            <td colspan="3">${escapeHtml(r.presentAddress)}</td>
+          </tr>
+          <tr>
+            <th>Permanent Address</th>
+            <td colspan="3">${escapeHtml(r.permanentAddress)}</td>
+          </tr>
+        </table>
+
+        <!-- Section D -->
+        <div class="a4-sec-head bg-slate-200 border border-slate-400 border-b-0 px-2 py-0.5 text-[10px] font-extrabold uppercase">
+          D. Student Bank Account Details (For Govt. Scholarships)
+        </div>
+        <table class="a4-table text-[10.5px] mb-2">
+          <tr>
+            <th class="w-1/4">Account No.</th>
+            <td class="font-mono">${escapeHtml(r.bankAcc || '—')}</td>
+            <th class="w-1/4">Bank &amp; IFSC</th>
+            <td>${escapeHtml(r.bankBranch || '—')} ${r.bankIfsc ? '(' + escapeHtml(r.bankIfsc) + ')' : ''}</td>
+          </tr>
+        </table>
+
+        <!-- Declaration -->
+        <div class="border border-slate-400 p-2 text-[10px] mb-2.5">
+          <strong>Declaration:</strong> I hereby declare that the particulars furnished above are true and correct to the best of my knowledge, and I agree to abide by the rules and discipline of ${escapeHtml(settings.schoolName)}.
+          <div class="flex justify-between items-end mt-6 font-bold">
+            <span>Date: _________________</span>
+            <span>Signature of Parent / Guardian</span>
+            <span class="text-right">Head of Institution / Principal<br/><span class="font-normal text-[9px]">(Official Seal &amp; Signature)</span></span>
+          </div>
+        </div>
+
+        <!-- Perforated Tear-off Fee Receipt -->
+        <div class="border-t-2 border-dashed border-slate-500 pt-2">
+          <div class="border border-slate-900 p-2 bg-slate-50">
+            <div class="flex justify-between items-center border-b border-slate-300 pb-1 mb-1.5 text-[10.5px]">
+              <strong>${escapeHtml(settings.schoolName)} — ADMISSION FEE RECEIPT</strong>
+              <span class="font-mono font-extrabold">Receipt No: ${escapeHtml(r.receiptNo || '—')} | Date: ${escapeHtml(r.paymentDate || r.admissionDate)}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 text-[10px]">
+              <div>Student: <strong>${escapeHtml(r.studentName)}</strong></div>
+              <div>Adm No: <strong>${escapeHtml(r.admissionNo)}</strong></div>
+              <div>Class: <strong>${escapeHtml(r.classApplying)}</strong></div>
+              <div>Amount: <strong>₹${r.feeAmount}/-</strong> <span class="border border-slate-900 px-1 text-[9px] font-extrabold">${escapeHtml((r.paymentStatus || 'PAID').toUpperCase())}</span></div>
+              <div>Mode: <strong>${escapeHtml(r.paymentMode)}</strong></div>
+              <div>Txn / UTR / Ref: <strong class="font-mono">${escapeHtml(r.paymentRef || '—')}</strong></div>
+            </div>
+            <div class="flex justify-between mt-2 text-[9.5px] text-slate-700">
+              <span>Channel / Counter: ${escapeHtml(r.paymentChannel || 'School Office')}</span>
+              <strong class="text-slate-900">Authorized Cashier / Office Sign: ____________________</strong>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function openStandaloneReceipt(rcpt) {
+      document.getElementById('a4SheetContent').innerHTML = `
+        <div class="text-center border-b-2 border-slate-900 pb-2.5 mb-3">
+          <div class="text-lg font-extrabold uppercase">${escapeHtml(settings.schoolName)}</div>
+          <div class="text-xs text-slate-700">${escapeHtml(settings.schoolAddress)}</div>
+          <div class="text-[11px] font-bold mt-0.5">UDISE: ${escapeHtml(settings.udiseCode)} • Session: ${escapeHtml(settings.session)}</div>
+          <div class="inline-block bg-slate-900 text-white px-4 py-1 text-xs font-extrabold mt-2 tracking-wider">
+            OFFICIAL ADMISSION FEE RECEIPT (PAID)
+          </div>
+        </div>
+        <table class="a4-table text-xs">
+          <tr><th>Receipt No.</th><td class="font-mono font-extrabold">${escapeHtml(rcpt.receiptNo)}</td><th>Payment Date</th><td>${escapeHtml(rcpt.date)}</td></tr>
+          <tr><th>Admission No.</th><td class="font-extrabold">${escapeHtml(rcpt.admissionNo)}</td><th>Class</th><td><strong>${escapeHtml(rcpt.classApplying)}</strong></td></tr>
+          <tr><th>Student Name</th><td colspan="3" class="font-extrabold">${escapeHtml(rcpt.studentName)}</td></tr>
+          <tr><th>Father / Guardian</th><td colspan="3">${escapeHtml(rcpt.fatherName)}</td></tr>
+          <tr><th>Amount Paid</th><td class="text-sm font-extrabold">₹${rcpt.feeAmount}/-</td><th>Payment Mode</th><td><strong>${escapeHtml(rcpt.paymentMode)}</strong></td></tr>
+          <tr><th>Txn / UTR / Voucher Ref</th><td class="font-mono font-bold">${escapeHtml(rcpt.paymentRef || '—')}</td><th>Channel / Counter</th><td>${escapeHtml(rcpt.paymentChannel || '—')}</td></tr>
+        </table>
+        <div class="flex justify-between mt-12 text-xs font-bold">
+          <span>Depositor Signature</span>
+          <span>Authorized Cashier / Office Seal</span>
+        </div>
+      `;
+      document.getElementById('printModal').classList.remove('hidden');
+    }
+
+    function closePrintModal() {
+      document.getElementById('printModal').classList.add('hidden');
+    }
+
+    /* -----------------------------------------------------------------------
+       11. CSV EXPORT, JSON BACKUP / RESTORE & HELPERS
+       ----------------------------------------------------------------------- */
+    function exportRegisterCSV() {
+      if (records.length === 0) return showToast('No records available to export.', 'info');
+      const headers = [
+        'Session', 'Admission No', 'Date', 'Student Name', 'DOB', 'Age', 'Gender',
+        'Blood Group', 'Religion', 'Category', 'Student Aadhaar', 'PEN ID',
+        'Class', 'Stream', 'Electives', 'Last School', 'Last Class', 'Marks', 'TC No',
+        'Father Name', 'Father Occupation', 'Father Mobile', 'Mother Name', 'Mother Mobile',
+        'Present Address', 'Permanent Address', 'Bank Account', 'Bank Branch', 'IFSC',
+        'Fee Amount', 'Payment Status', 'Payment Mode', 'Txn/UTR/Voucher Ref', 'Channel/Counter', 'Receipt No', 'Payment Date'
+      ];
+      const rows = records.map(r => [
+        r.session, r.admissionNo, r.admissionDate, r.studentName, r.dob, r.ageText, r.gender,
+        r.bloodGroup, r.religion, r.socialCategory, r.studentAadhaar, r.penId,
+        r.classApplying, r.stream, (r.electives || []).join('; '), r.lastSchool, r.lastClass, r.marksObtained, r.tcNo,
+        r.fatherName, r.fatherOcc, r.fatherMobile, r.motherName, r.motherMobile,
+        r.presentAddress, r.permanentAddress, r.bankAcc, r.bankBranch, r.bankIfsc,
+        r.feeAmount, r.paymentStatus || 'Paid', r.paymentMode, r.paymentRef, r.paymentChannel, r.receiptNo, r.paymentDate
+      ]);
+      const csv = [headers.join(','), ...rows.map(row => row.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','))].join('\n');
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${settings.schoolName.replace(/\s+/g, '_')}_Admissions_${settings.session}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('CSV / Excel register downloaded!', 'success');
+    }
+
+    function downloadJsonBackup() {
+      const payload = { exportedAt: new Date().toISOString(), settings, records };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `School_Admission_Backup_${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Full JSON backup downloaded!', 'success');
+    }
+
+    function handleJsonRestore(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (!data || !Array.isArray(data.records)) throw new Error('Invalid JSON');
+          openConfirm(
+            'Restore JSON Backup?',
+            `Replace current records with ${data.records.length} records from backup?`,
+            () => {
+              if (data.settings) {
+                settings = { ...DEFAULT_SETTINGS, ...data.settings, classFees: { ...DEFAULT_CLASS_FEES, ...(data.settings.classFees || {}) } };
+                saveSettingsLocal();
+                applySettingsToUI();
+              }
+              records = data.records;
+              saveRecordsLocal();
+              renderRegisterList();
+              showToast(`Restored ${records.length} records!`, 'success');
+            }
+          );
+        } catch (err) {
+          showToast('Invalid JSON backup file.', 'error');
+        } finally {
+          e.target.value = '';
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function copyText(text, msg) {
+      if (!text) return;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(msg || 'Copied!', 'success');
+      } catch (e) {
+        showToast('Could not copy automatically.', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function showToast(message, type = 'info') {
+      const stack = document.getElementById('toastStack');
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        info: 'bg-navy-900 text-white'
+      };
+      const div = document.createElement('div');
+      div.className = `${colors[type] || colors.info} px-4 py-3 rounded-xl shadow-lg text-xs sm:text-sm font-bold pointer-events-auto transition-opacity duration-200`;
+      div.textContent = message;
+      stack.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        setTimeout(() => div.remove(), 220);
+      }, 3200);
+    }
+
+    function openConfirm(title, desc, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmDesc').textContent = desc;
+      modal.classList.remove('hidden');
+
+      const cancelBtn = document.getElementById('confirmCancelBtn');
+      const okBtn = document.getElementById('confirmProceedBtn');
+      const close = () => {
+        modal.classList.add('hidden');
+        cancelBtn.onclick = null;
+        okBtn.onclick = null;
+      };
+      cancelBtn.onclick = close;
+      okBtn.onclick = () => { close(); onConfirm(); };
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
